@@ -65,7 +65,7 @@ float stageCurveOffsetX(float relZ, float side, float cosDelta) {
   float nearOffset = uStageParams.w * safePow(nearU, ${D.toFixed(2)});
   return farSide * farOffset + nearWeight * nearOffset;
 }
-`,C=`${b}
+`,w=`${b}
 vec4 projectLocal3DSignVertex(vec3 localPos, out float outRelZ) {
   float sideSign = uSide < 0.0 ? -1.0 : 1.0;
   vec3 worldPos;
@@ -361,7 +361,7 @@ void evalSignGlitch(
   float scan = 0.5 + 0.5 * sin(uv.y * 150.0 + t * 34.0 + seed * 19.0);
   outDim = 1.0 - (0.16 * g * scan + 0.22 * g * step(0.92, fineRnd)) * intensity;
 }
-`,A=`${m}${R}
+`,L=`${m}${R}
 float evalCascadeLevel(float pos01, float t, float phase0, float speed) {
   float cyc = fract(t * (speed * 0.24) + phase0 * 0.15915);
   float sweepHead = smoothstep(0.0, 0.54, cyc);
@@ -382,7 +382,7 @@ float evalVintageBuzz(float t, float phase0, float speed) {
   float dip = clamp(dip1 * 0.62 + dip2 * 0.45, 0.0, 0.68);
   return mix(1.08, 0.38, dip);
 }
-`,y=`#version 300 es
+`,S=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec2 aPos;
@@ -392,7 +392,7 @@ void main() {
   vUv = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
-`,V=`#version 300 es
+`,N=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -592,83 +592,271 @@ void main() {
   outColor = vec4(col, alpha);
   outEmissive = isBright > 0.5 ? vec4(0.0, 0.0, 0.0, 0.0) : vec4(col * emGain, alpha);
 }
-`,Z=`#version 300 es
+`,V=`#version 300 es
 precision highp float;
 
-layout(location = 0) in vec2 aPos;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec3 aColor;
+layout(location = 3) in vec2 aAnim;
 
 uniform mat4 uViewProj;
 uniform float uPoseZ;
 uniform vec4 uStageParams;
-uniform vec4 uAnchor;
-uniform vec4 uCatParams;
-uniform vec4 uCatTime;
+uniform vec4 uAnchor;     // (x, y, z, scale)
+uniform vec4 uCatParams;  // (curveSide, yawRad, flipX, isBalloon)
+uniform vec4 uCatTime;    // (timeSec, phase, animOn, fade)
+uniform vec4 uFlee;       // (fleeElapsed, fleeSideDir, fleeSpeed, fleeForward)
 
-out vec2 vUv;
+out vec3 vNormal;
+out vec3 vColor;
 out float vRelZ;
+out vec3 vWorldPos;
+out float vIsBalloon;
+out float vFade;
 ${b}
+
+vec3 rotY(vec3 v, float a) {
+  float c = cos(a);
+  float s = sin(a);
+  return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c);
+}
+
 void main() {
   float t = uCatTime.x;
   float phase = uCatTime.y;
   float animOn = uCatTime.z;
+  float baseFade = uCatTime.w;
+
   float side = uCatParams.x;
-  float flipX = uCatParams.y;
+  float yaw = uCatParams.y;
+  float flipX = uCatParams.z;
+  float isBalloon = uCatParams.w;
   float scale = uAnchor.w;
+  float part = aAnim.y;
 
-  float u = aPos.x * 0.5 + 0.5;
-  float v = 1.0 - (aPos.y * 0.5 + 0.5);
-  vUv = vec2(flipX > 0.5 ? (1.0 - u) : u, v);
-
-  float localX = aPos.x * 0.5 * scale;
-  float localY = (aPos.y * 0.5 + 0.5) * scale;
-
-  if (animOn > 0.5) {
-    float breath = sin(t * 2.15 + phase);
-    localY *= (1.0 + 0.026 * breath);
-    localX *= (1.0 - 0.014 * breath);
+  vec3 p = aPos;
+  vec3 n = aNormal;
+  if (flipX > 0.5) {
+    p.x = -p.x;
+    n.x = -n.x;
   }
 
-  float anchorRelZ = uAnchor.z - uPoseZ;
-  vec4 sp = evalRoadSpine(anchorRelZ, side);
-  float lateral = uAnchor.x + localX + stageCurveOffsetX(anchorRelZ, side, sp.z);
+  float fleeT = uFlee.x;
+  float fleeFade = 1.0;
+  vec3 fleeOffset = vec3(0.0);
+
+  if (isBalloon > 0.5) {
+    // Glossy 3D Neko Balloon idle floating + fluttering ribbon string
+    if (animOn > 0.5) {
+      if (part > 4.5) {
+        // Ribbon string gentle wind S-wave anchored near y = -0.63
+        float below = max(0.0, -0.62 - p.y);
+        p.x += sin(t * 2.8 + phase + below * 3.1) * 0.14 * below;
+        p.z += cos(t * 2.2 + phase + below * 2.4) * 0.08 * below;
+      }
+      yaw += sin(t * 0.65 + phase) * 0.32;
+      fleeOffset.y += sin(t * 1.25 + phase) * 0.34;
+      fleeOffset.x += sin(t * 0.72 + phase * 1.3) * 0.28;
+    }
+
+    if (fleeT > 0.0) {
+      if (animOn > 0.5) {
+        // Balloon untethers and floats swiftly up into the darkening night sky!
+        float lift = fleeT * (4.2 + uFlee.z * 0.9) + fleeT * fleeT * 2.1;
+        fleeOffset.y += lift;
+        fleeOffset.x += uFlee.y * fleeT * 1.4 + sin(fleeT * 3.2 + phase) * 0.45;
+        fleeOffset.z += uFlee.w * fleeT * 1.2;
+        yaw += fleeT * uFlee.y * 1.4;
+      }
+      fleeFade = 1.0 - smoothstep(1.9, 3.0, fleeT);
+    }
+  } else {
+    // True 3D Sculpted Cat idle animations (breathing, tail sway, dangling kick, maneki wave)
+    if (animOn > 0.5) {
+      float breath = sin(t * 2.2 + phase);
+      if (part < 0.5) {
+        p.y *= (1.0 + 0.022 * breath);
+      } else if (part < 1.5) {
+        // Head curious slight tilt & breathing lift
+        float tilt = sin(t * 1.35 + phase * 1.7) * 0.06;
+        p.y += 0.015 * breath;
+        p.x += tilt * max(0.0, p.y - 0.1) * 0.35;
+      } else if (part < 2.5) {
+        // Tail rhythmic gentle wag (or rapid startled swish when fleeing)
+        float wagFreq = fleeT > 0.0 ? 15.0 : 2.6;
+        float wagAmp = fleeT > 0.0 ? 0.22 : 0.11;
+        p.x += sin(t * wagFreq + phase + p.y * 2.0) * wagAmp;
+        if (fleeT > 0.0) {
+          p.y += 0.16 * smoothstep(0.0, 0.25, fleeT);
+        }
+      } else if (part < 3.5) {
+        // Legs: relaxed dangling kick on hanging cats, energetic gallop cycle when fleeing!
+        if (fleeT > 0.0) {
+          float runKick = sin(fleeT * 22.0 + phase + (p.x > 0.0 ? 3.14159 : 0.0));
+          p.z += runKick * 0.18;
+          p.y += max(0.0, runKick) * 0.10;
+        } else if (p.y < -0.5) {
+          float kick = sin(t * 2.4 + phase + (p.x > 0.0 ? 2.4 : 0.0)) * 0.065;
+          p.z += kick;
+          p.x += kick * 0.35;
+        }
+      } else if (part < 4.5) {
+        // Maneki-neko lucky beckoning paw wave!
+        float waveFreq = fleeT > 0.0 ? 18.0 : 3.4;
+        float wave = sin(t * waveFreq + phase);
+        float pivotY = 0.54;
+        float dy = p.y - pivotY;
+        float dz = p.z + 0.14;
+        float a = wave * 0.34;
+        float ca = cos(a);
+        float sa = sin(a);
+        p.y = pivotY + dy * ca - dz * sa;
+        p.z = -0.14 + dy * sa + dz * ca;
+      }
+    }
+
+    if (fleeT > 0.0) {
+      if (animOn > 0.5) {
+        // Phase 1 (0..0.28s): cute startled vertical hop!
+        float hopU = clamp(fleeT / 0.28, 0.0, 1.0);
+        float startleHop = sin(hopU * 3.14159265) * 0.62;
+
+        // Phase 2 (0.22..3.0s): pivot toward escape direction & scamper away rapidly!
+        float runT = max(0.0, fleeT - 0.22);
+        float runRate = 4.6 + uFlee.z * 2.2;
+        float targetYaw = uFlee.y > 0.0 ? -1.45 : 1.45;
+        yaw = mix(yaw, targetYaw, smoothstep(0.14, 0.38, fleeT));
+
+        // Rapid cartoon gallop bounce while darting off the signs toward building alleys & down-street
+        float gallopBounce = runT > 0.0 ? abs(sin(runT * 13.0 + phase)) * 0.36 : 0.0;
+        // Slight downward leap off high sign ledges as they scramble away
+        float leapDrop = -min(1.8, runT * 0.72);
+        fleeOffset.x += uFlee.y * runT * runRate;
+        fleeOffset.y += startleHop + gallopBounce + leapDrop;
+        fleeOffset.z += uFlee.w * runT * (runRate * 0.65);
+
+        // Cute tiny forward lean while sprinting
+        float sprintPitch = smoothstep(0.22, 0.45, fleeT) * 0.22;
+        float cp = cos(sprintPitch);
+        float sp = sin(sprintPitch);
+        p = vec3(p.x, p.y * cp - p.z * sp, p.y * sp + p.z * cp);
+      }
+      fleeFade = 1.0 - smoothstep(2.15, 2.95, fleeT);
+      scale *= mix(1.0, 0.55, smoothstep(2.25, 3.0, fleeT));
+    }
+  }
+
+  vec3 localP = rotY(p * scale, yaw);
+  vec3 localN = rotY(n, yaw);
+
+  float anchorZ = uAnchor.z + fleeOffset.z;
+  float anchorRelZ = anchorZ - uPoseZ;
+  float spineSide = isBalloon > 0.5 ? 0.0 : side;
+  vec4 sp = evalRoadSpine(anchorRelZ, spineSide);
+
+  float curveX = isBalloon > 0.5 ? 0.0 : stageCurveOffsetX(anchorRelZ, side, sp.z);
+  float lateral = uAnchor.x + fleeOffset.x + localP.x + curveX;
+  float forwardOffset = localP.z;
+
   vec3 worldPos = vec3(
-    sp.x + lateral * sp.z,
-    uAnchor.y + localY,
-    uPoseZ + sp.y - lateral * sp.w
+    sp.x + lateral * sp.z + forwardOffset * sp.w,
+    uAnchor.y + fleeOffset.y + localP.y,
+    uPoseZ + sp.y - lateral * sp.w + forwardOffset * sp.z
   );
 
-  vRelZ = anchorRelZ;
+  vec3 worldN = vec3(
+    localN.x * sp.z + localN.z * sp.w,
+    localN.y,
+    -localN.x * sp.w + localN.z * sp.z
+  );
+
+  vNormal = safeNormalize(worldN, vec3(0.0, 1.0, 0.0));
+  vColor = aColor;
+  vRelZ = anchorRelZ + forwardOffset;
+  vWorldPos = worldPos;
+  vIsBalloon = isBalloon;
+  vFade = baseFade * fleeFade;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }
-`,H=`#version 300 es
+`,Z=`#version 300 es
 precision highp float;
 
-uniform sampler2D uCatTex;
 uniform vec3 uSkyColor;
 uniform vec2 uFogRange;
-uniform float uFade;
+uniform vec3 uCamPos;
+uniform vec4 uStyle; // (animeMode, isBright, 0, 0)
 
-in vec2 vUv;
+in vec3 vNormal;
+in vec3 vColor;
 in float vRelZ;
+in vec3 vWorldPos;
+in float vIsBalloon;
+in float vFade;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
 ${m}
+
 void main() {
-  vec4 tex = texture(uCatTex, vUv);
-  float alpha = tex.a * uFade;
-  if (alpha < 0.04) {
+  if (vFade < 0.02) {
     discard;
   }
   float fogVis = safePow(1.0 - smoothstep(uFogRange.x, uFogRange.y, vRelZ), 1.25);
   if (fogVis < 0.005) {
     discard;
   }
-  vec3 col = mix(uSkyColor, tex.rgb, fogVis);
-  outColor = vec4(col, alpha * fogVis);
+
+  vec3 N = safeNormalize(vNormal, vec3(0.0, 1.0, 0.0));
+  vec3 V = safeNormalize(uCamPos - vWorldPos, vec3(0.0, 0.0, -1.0));
+  vec3 L = safeNormalize(vec3(0.38, 0.84, -0.42), vec3(0.0, 1.0, 0.0));
+
+  float ndotl = dot(N, L);
+  float hemi = N.y * 0.5 + 0.5;
+  float ndotv = clamp(dot(N, V), 0.0, 1.0);
+  float fresnel = safePow(1.0 - ndotv, 2.6);
+
+  vec3 H = safeNormalize(L + V, N);
+  float specPow = vIsBalloon > 0.5 ? 28.0 : 14.0;
+  float specAmt = vIsBalloon > 0.5 ? 0.58 : 0.14;
+  float spec = safePow(clamp(dot(N, H), 0.0, 1.0), specPow) * specAmt;
+
+  float diff;
+  if (uStyle.x > 0.5) {
+    // Crisp Japanese Anime 2-tone cel shading + dark ink contour rim!
+    diff = mix(0.68, 1.06, smoothstep(-0.08, 0.18, ndotl));
+  } else {
+    // Warm sunlit storybook half-Lambert shading
+    float wrap = clamp((ndotl + 0.45) / 1.45, 0.0, 1.0);
+    diff = mix(0.62, 1.06, wrap);
+  }
+
+  vec3 skyTint = mix(vec3(0.95, 0.88, 0.84), vec3(1.0, 0.99, 0.96), hemi);
+  vec3 lit = vColor * diff * skyTint + vec3(1.0, 0.98, 0.93) * spec;
+
+  if (vIsBalloon > 0.5) {
+    // Glossy festive sunlit rim sheen on floating neko balloons
+    lit += mix(vColor, vec3(1.0), 0.55) * fresnel * 0.28;
+  } else {
+    // Soft warm daylight fur rim (or subtle ink rim in Anime mode)
+    if (uStyle.x > 0.5) {
+      float inkRim = smoothstep(0.62, 0.86, 1.0 - ndotv);
+      lit = mix(lit, lit * 0.32, inkRim * 0.72);
+    } else {
+      lit += vec3(1.0, 0.96, 0.90) * fresnel * 0.14;
+    }
+  }
+
+  // Slight dark-mode moonlight dimming only while cats are scampering away into Dark Mode
+  if (uStyle.y < 0.5) {
+    lit *= vec3(0.76, 0.80, 0.94);
+  }
+
+  vec3 col = mix(uSkyColor, clamp(lit, 0.0, 1.0), fogVis);
+  outColor = vec4(col, vFade);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,N=`#version 300 es
+`,H=`#version 300 es
 precision highp float;
 
 uniform sampler2D uTex;
@@ -1128,7 +1316,7 @@ uniform float uSide;
 out vec2 vUv;
 out float vMatType;
 out float vRelZ;
-${C}
+${w}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1449,7 +1637,7 @@ uniform float uIsSide;
 uniform float uSide;
 
 out float vRelZ;
-${C}
+${w}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1476,7 +1664,7 @@ void main() {
   outColor = vec4(uLineColor.rgb, alpha);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,$=`#version 300 es
+`,Y=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -1495,7 +1683,7 @@ out vec3 vNormal;
 out vec3 vColor;
 out vec2 vAnimMeta;
 out float vRelZ;
-${C}
+${w}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1504,7 +1692,7 @@ void main() {
   vAnimMeta = aAnimMeta;
   vRelZ = relZ;
 }
-`,Y=`#version 300 es
+`,$=`#version 300 es
 precision highp float;
 
 uniform vec3 uSkyColor;
@@ -1522,7 +1710,7 @@ in float vRelZ;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
-${A}
+${L}
 void main() {
   vec3 N = safeNormalize(vNormal, vec3(0.0, 0.0, 1.0));
   vec3 V = vec3(0.0, 0.0, 1.0);
@@ -1849,7 +2037,7 @@ uniform float uSide;
 out vec2 vUv;
 out float vLayer;
 out float vRelZ;
-${C}
+${w}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1877,7 +2065,7 @@ in float vRelZ;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
-${A}
+${L}
 void main() {
   vec2 gUvR;
   vec2 gUvG;
@@ -2514,4 +2702,4 @@ void main() {
   outColor = vec4(clamp(skyCol, 0.0, 1.0), 1.0);
   outEmissive = vec4(0.0, 0.0, 0.0, 1.0);
 }
-`;function L(e,t,d){const o=e.createShader(t);if(!o)throw new Error("Failed to allocate WebGL2 shader");if(e.shaderSource(o,d),e.compileShader(o),!e.getShaderParameter(o,e.COMPILE_STATUS)){const h=e.getShaderInfoLog(o)??"Unknown shader compile error";throw e.deleteShader(o),new Error(`WebGL2 shader compilation failed: ${h}`)}return o}function v(e,t,d){const o=L(e,e.VERTEX_SHADER,t),h=L(e,e.FRAGMENT_SHADER,d),l=e.createProgram();if(!l)throw e.deleteShader(o),e.deleteShader(h),new Error("Failed to allocate WebGL2 program");if(e.attachShader(l,o),e.attachShader(l,h),e.linkProgram(l),e.deleteShader(o),e.deleteShader(h),!e.getProgramParameter(l,e.LINK_STATUS)){const w=e.getProgramInfoLog(l)??"Unknown program link error";throw e.deleteProgram(l),new Error(`WebGL2 program link failed: ${w}`)}return l}function a(e,t,d){const o=e.getUniformLocation(t,d);if(!o)throw new Error(`Missing required WebGL2 uniform "${d}"`);return o}function re(e){const t=v(e,y,te),d={program:t,uIsBright:a(e,t,"uIsBright"),uTime:a(e,t,"uTime"),uReducedMotion:a(e,t,"uReducedMotion"),uCamAngles:a(e,t,"uCamAngles")},o=v(e,J,ee),h={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uStageParams:a(e,o,"uStageParams"),uRoadSpine:a(e,o,"uRoadSpine[0]"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uFaceColors:a(e,o,"uFaceColors[0]"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uCamPos:a(e,o,"uCamPos"),uLightCount:a(e,o,"uLightCount"),uLightPos:a(e,o,"uLightPos[0]"),uLightColor:a(e,o,"uLightColor[0]"),uAnimeMode:a(e,o,"uAnimeMode")},l=v(e,ae,oe),w={program:l,uViewProj:a(e,l,"uViewProj"),uPoseZ:a(e,l,"uPoseZ"),uStageParams:a(e,l,"uStageParams"),uRoadSpine:a(e,l,"uRoadSpine[0]"),uActiveFork:a(e,l,"uActiveFork"),uActiveForkFrame:a(e,l,"uActiveForkFrame"),uLineColor:a(e,l,"uLineColor"),uFogRange:a(e,l,"uFogRange"),uLightCount:a(e,l,"uLightCount"),uLightPos:a(e,l,"uLightPos[0]"),uLightColor:a(e,l,"uLightColor[0]")},i=v(e,O,j),k={program:i,uViewProj:a(e,i,"uViewProj"),uPoseZ:a(e,i,"uPoseZ"),uStageParams:a(e,i,"uStageParams"),uRoadSpine:a(e,i,"uRoadSpine[0]"),uActiveFork:a(e,i,"uActiveFork"),uActiveForkFrame:a(e,i,"uActiveForkFrame"),uAnchorWorld:a(e,i,"uAnchorWorld"),uIsSide:a(e,i,"uIsSide"),uSide:a(e,i,"uSide"),uSkyColor:a(e,i,"uSkyColor"),uSolidFillColor:a(e,i,"uSolidFillColor"),uFogRange:a(e,i,"uFogRange"),uNearFade:a(e,i,"uNearFade"),uFaceAnim:a(e,i,"uFaceAnim"),uFault:a(e,i,"uFault"),uThemeSwitch:a(e,i,"uThemeSwitch"),uGlitch:a(e,i,"uGlitch"),uColorTex:a(e,i,"uColorTex"),uEmissiveTex:a(e,i,"uEmissiveTex")};e.useProgram(i),e.uniform1i(k.uColorTex,0),e.uniform1i(k.uEmissiveTex,1);const u=v(e,X,q),M={program:u,uViewProj:a(e,u,"uViewProj"),uPoseZ:a(e,u,"uPoseZ"),uStageParams:a(e,u,"uStageParams"),uRoadSpine:a(e,u,"uRoadSpine[0]"),uActiveFork:a(e,u,"uActiveFork"),uActiveForkFrame:a(e,u,"uActiveForkFrame"),uAnchorWorld:a(e,u,"uAnchorWorld"),uIsSide:a(e,u,"uIsSide"),uSide:a(e,u,"uSide"),uLineColor:a(e,u,"uLineColor"),uFogRange:a(e,u,"uFogRange"),uNearFade:a(e,u,"uNearFade")},r=v(e,$,Y),G={program:r,uViewProj:a(e,r,"uViewProj"),uPoseZ:a(e,r,"uPoseZ"),uStageParams:a(e,r,"uStageParams"),uRoadSpine:a(e,r,"uRoadSpine[0]"),uActiveFork:a(e,r,"uActiveFork"),uActiveForkFrame:a(e,r,"uActiveForkFrame"),uAnchorWorld:a(e,r,"uAnchorWorld"),uIsSide:a(e,r,"uIsSide"),uSide:a(e,r,"uSide"),uSkyColor:a(e,r,"uSkyColor"),uFogRange:a(e,r,"uFogRange"),uParams:a(e,r,"uParams"),uAnimA:a(e,r,"uAnimA"),uAnimB:a(e,r,"uAnimB"),uThemeSwitch:a(e,r,"uThemeSwitch"),uGlitch:a(e,r,"uGlitch")},s=v(e,Q,K),P={program:s,uViewProj:a(e,s,"uViewProj"),uPoseZ:a(e,s,"uPoseZ"),uStageParams:a(e,s,"uStageParams"),uRoadSpine:a(e,s,"uRoadSpine[0]"),uActiveFork:a(e,s,"uActiveFork"),uActiveForkFrame:a(e,s,"uActiveForkFrame"),uAnchorWorld:a(e,s,"uAnchorWorld"),uIsSide:a(e,s,"uIsSide"),uSide:a(e,s,"uSide"),uSkyColor:a(e,s,"uSkyColor"),uFogRange:a(e,s,"uFogRange"),uParams:a(e,s,"uParams"),uAnimA:a(e,s,"uAnimA"),uAnimB:a(e,s,"uAnimB"),uIsBright:a(e,s,"uIsBright"),uThemeSwitch:a(e,s,"uThemeSwitch"),uGlitch:a(e,s,"uGlitch"),uReliefTex:a(e,s,"uReliefTex"),uEmissiveTex:a(e,s,"uEmissiveTex")};e.useProgram(s),e.uniform1i(P.uReliefTex,0),e.uniform1i(P.uEmissiveTex,1);const x=v(e,y,N),T={program:x,uTex:a(e,x,"uTex"),uSrcTexelSize:a(e,x,"uSrcTexelSize")};e.useProgram(x),e.uniform1i(T.uTex,0);const S=v(e,y,W),B={program:S,uTex:a(e,S,"uTex"),uStep:a(e,S,"uStep")};e.useProgram(S),e.uniform1i(B.uTex,0);const f=v(e,y,_),g={program:f,uSceneTex:a(e,f,"uSceneTex"),uBloomHalf:a(e,f,"uBloomHalf"),uBloomQuarter:a(e,f,"uBloomQuarter"),uBloomEighth:a(e,f,"uBloomEighth"),uGlowEnabled:a(e,f,"uGlowEnabled"),uDisplayStyle:a(e,f,"uDisplayStyle"),uIsBright:a(e,f,"uIsBright"),uTime:a(e,f,"uTime"),uResolution:a(e,f,"uResolution"),uReducedMotion:a(e,f,"uReducedMotion")};e.useProgram(f),e.uniform1i(g.uSceneTex,0),e.uniform1i(g.uBloomHalf,1),e.uniform1i(g.uBloomQuarter,2),e.uniform1i(g.uBloomEighth,3);const c=v(e,V,I),U={program:c,uViewProj:a(e,c,"uViewProj"),uPoseZ:a(e,c,"uPoseZ"),uRoadSpine:a(e,c,"uRoadSpine"),uActiveFork:a(e,c,"uActiveFork"),uActiveForkFrame:a(e,c,"uActiveForkFrame"),uAnchor:a(e,c,"uAnchor"),uHoloTime:a(e,c,"uHoloTime"),uHoloTex:a(e,c,"uHoloTex"),uPrimaryCol:a(e,c,"uPrimaryCol"),uSecondaryCol:a(e,c,"uSecondaryCol"),uFogRange:a(e,c,"uFogRange"),uFade:a(e,c,"uFade")};e.useProgram(c),e.uniform1i(U.uHoloTex,0);const n=v(e,Z,H),F={program:n,uViewProj:a(e,n,"uViewProj"),uPoseZ:a(e,n,"uPoseZ"),uStageParams:a(e,n,"uStageParams"),uRoadSpine:a(e,n,"uRoadSpine"),uActiveFork:a(e,n,"uActiveFork"),uActiveForkFrame:a(e,n,"uActiveForkFrame"),uAnchor:a(e,n,"uAnchor"),uCatParams:a(e,n,"uCatParams"),uCatTime:a(e,n,"uCatTime"),uCatTex:a(e,n,"uCatTex"),uSkyColor:a(e,n,"uSkyColor"),uFogRange:a(e,n,"uFogRange"),uFade:a(e,n,"uFade")};return e.useProgram(n),e.uniform1i(F.uCatTex,0),e.useProgram(null),{animeSky:d,building:h,line:w,signMesh:k,signOutline:M,tube:G,relief:P,holo3d:U,nekoCat:F,downsample:T,blur:B,composite:g}}function ne(e,t){e.deleteProgram(t.animeSky.program),e.deleteProgram(t.building.program),e.deleteProgram(t.line.program),e.deleteProgram(t.signMesh.program),e.deleteProgram(t.signOutline.program),e.deleteProgram(t.tube.program),e.deleteProgram(t.relief.program),e.deleteProgram(t.holo3d.program),e.deleteProgram(t.nekoCat.program),e.deleteProgram(t.downsample.program),e.deleteProgram(t.blur.program),e.deleteProgram(t.composite.program)}export{se as a,ne as d,re as i,ie as r};
+`;function U(e,t,d){const o=e.createShader(t);if(!o)throw new Error("Failed to allocate WebGL2 shader");if(e.shaderSource(o,d),e.compileShader(o),!e.getShaderParameter(o,e.COMPILE_STATUS)){const h=e.getShaderInfoLog(o)??"Unknown shader compile error";throw e.deleteShader(o),new Error(`WebGL2 shader compilation failed: ${h}`)}return o}function v(e,t,d){const o=U(e,e.VERTEX_SHADER,t),h=U(e,e.FRAGMENT_SHADER,d),l=e.createProgram();if(!l)throw e.deleteShader(o),e.deleteShader(h),new Error("Failed to allocate WebGL2 program");if(e.attachShader(l,o),e.attachShader(l,h),e.linkProgram(l),e.deleteShader(o),e.deleteShader(h),!e.getProgramParameter(l,e.LINK_STATUS)){const C=e.getProgramInfoLog(l)??"Unknown program link error";throw e.deleteProgram(l),new Error(`WebGL2 program link failed: ${C}`)}return l}function a(e,t,d){const o=e.getUniformLocation(t,d);if(!o)throw new Error(`Missing required WebGL2 uniform "${d}"`);return o}function re(e){const t=v(e,S,te),d={program:t,uIsBright:a(e,t,"uIsBright"),uTime:a(e,t,"uTime"),uReducedMotion:a(e,t,"uReducedMotion"),uCamAngles:a(e,t,"uCamAngles")},o=v(e,J,ee),h={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uStageParams:a(e,o,"uStageParams"),uRoadSpine:a(e,o,"uRoadSpine[0]"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uFaceColors:a(e,o,"uFaceColors[0]"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uCamPos:a(e,o,"uCamPos"),uLightCount:a(e,o,"uLightCount"),uLightPos:a(e,o,"uLightPos[0]"),uLightColor:a(e,o,"uLightColor[0]"),uAnimeMode:a(e,o,"uAnimeMode")},l=v(e,ae,oe),C={program:l,uViewProj:a(e,l,"uViewProj"),uPoseZ:a(e,l,"uPoseZ"),uStageParams:a(e,l,"uStageParams"),uRoadSpine:a(e,l,"uRoadSpine[0]"),uActiveFork:a(e,l,"uActiveFork"),uActiveForkFrame:a(e,l,"uActiveForkFrame"),uLineColor:a(e,l,"uLineColor"),uFogRange:a(e,l,"uFogRange"),uLightCount:a(e,l,"uLightCount"),uLightPos:a(e,l,"uLightPos[0]"),uLightColor:a(e,l,"uLightColor[0]")},i=v(e,O,j),k={program:i,uViewProj:a(e,i,"uViewProj"),uPoseZ:a(e,i,"uPoseZ"),uStageParams:a(e,i,"uStageParams"),uRoadSpine:a(e,i,"uRoadSpine[0]"),uActiveFork:a(e,i,"uActiveFork"),uActiveForkFrame:a(e,i,"uActiveForkFrame"),uAnchorWorld:a(e,i,"uAnchorWorld"),uIsSide:a(e,i,"uIsSide"),uSide:a(e,i,"uSide"),uSkyColor:a(e,i,"uSkyColor"),uSolidFillColor:a(e,i,"uSolidFillColor"),uFogRange:a(e,i,"uFogRange"),uNearFade:a(e,i,"uNearFade"),uFaceAnim:a(e,i,"uFaceAnim"),uFault:a(e,i,"uFault"),uThemeSwitch:a(e,i,"uThemeSwitch"),uGlitch:a(e,i,"uGlitch"),uColorTex:a(e,i,"uColorTex"),uEmissiveTex:a(e,i,"uEmissiveTex")};e.useProgram(i),e.uniform1i(k.uColorTex,0),e.uniform1i(k.uEmissiveTex,1);const u=v(e,X,q),A={program:u,uViewProj:a(e,u,"uViewProj"),uPoseZ:a(e,u,"uPoseZ"),uStageParams:a(e,u,"uStageParams"),uRoadSpine:a(e,u,"uRoadSpine[0]"),uActiveFork:a(e,u,"uActiveFork"),uActiveForkFrame:a(e,u,"uActiveForkFrame"),uAnchorWorld:a(e,u,"uAnchorWorld"),uIsSide:a(e,u,"uIsSide"),uSide:a(e,u,"uSide"),uLineColor:a(e,u,"uLineColor"),uFogRange:a(e,u,"uFogRange"),uNearFade:a(e,u,"uNearFade")},r=v(e,Y,$),M={program:r,uViewProj:a(e,r,"uViewProj"),uPoseZ:a(e,r,"uPoseZ"),uStageParams:a(e,r,"uStageParams"),uRoadSpine:a(e,r,"uRoadSpine[0]"),uActiveFork:a(e,r,"uActiveFork"),uActiveForkFrame:a(e,r,"uActiveForkFrame"),uAnchorWorld:a(e,r,"uAnchorWorld"),uIsSide:a(e,r,"uIsSide"),uSide:a(e,r,"uSide"),uSkyColor:a(e,r,"uSkyColor"),uFogRange:a(e,r,"uFogRange"),uParams:a(e,r,"uParams"),uAnimA:a(e,r,"uAnimA"),uAnimB:a(e,r,"uAnimB"),uThemeSwitch:a(e,r,"uThemeSwitch"),uGlitch:a(e,r,"uGlitch")},s=v(e,Q,K),P={program:s,uViewProj:a(e,s,"uViewProj"),uPoseZ:a(e,s,"uPoseZ"),uStageParams:a(e,s,"uStageParams"),uRoadSpine:a(e,s,"uRoadSpine[0]"),uActiveFork:a(e,s,"uActiveFork"),uActiveForkFrame:a(e,s,"uActiveForkFrame"),uAnchorWorld:a(e,s,"uAnchorWorld"),uIsSide:a(e,s,"uIsSide"),uSide:a(e,s,"uSide"),uSkyColor:a(e,s,"uSkyColor"),uFogRange:a(e,s,"uFogRange"),uParams:a(e,s,"uParams"),uAnimA:a(e,s,"uAnimA"),uAnimB:a(e,s,"uAnimB"),uIsBright:a(e,s,"uIsBright"),uThemeSwitch:a(e,s,"uThemeSwitch"),uGlitch:a(e,s,"uGlitch"),uReliefTex:a(e,s,"uReliefTex"),uEmissiveTex:a(e,s,"uEmissiveTex")};e.useProgram(s),e.uniform1i(P.uReliefTex,0),e.uniform1i(P.uEmissiveTex,1);const x=v(e,S,H),T={program:x,uTex:a(e,x,"uTex"),uSrcTexelSize:a(e,x,"uSrcTexelSize")};e.useProgram(x),e.uniform1i(T.uTex,0);const y=v(e,S,W),B={program:y,uTex:a(e,y,"uTex"),uStep:a(e,y,"uStep")};e.useProgram(y),e.uniform1i(B.uTex,0);const f=v(e,S,_),g={program:f,uSceneTex:a(e,f,"uSceneTex"),uBloomHalf:a(e,f,"uBloomHalf"),uBloomQuarter:a(e,f,"uBloomQuarter"),uBloomEighth:a(e,f,"uBloomEighth"),uGlowEnabled:a(e,f,"uGlowEnabled"),uDisplayStyle:a(e,f,"uDisplayStyle"),uIsBright:a(e,f,"uIsBright"),uTime:a(e,f,"uTime"),uResolution:a(e,f,"uResolution"),uReducedMotion:a(e,f,"uReducedMotion")};e.useProgram(f),e.uniform1i(g.uSceneTex,0),e.uniform1i(g.uBloomHalf,1),e.uniform1i(g.uBloomQuarter,2),e.uniform1i(g.uBloomEighth,3);const c=v(e,N,I),F={program:c,uViewProj:a(e,c,"uViewProj"),uPoseZ:a(e,c,"uPoseZ"),uRoadSpine:a(e,c,"uRoadSpine"),uActiveFork:a(e,c,"uActiveFork"),uActiveForkFrame:a(e,c,"uActiveForkFrame"),uAnchor:a(e,c,"uAnchor"),uHoloTime:a(e,c,"uHoloTime"),uHoloTex:a(e,c,"uHoloTex"),uPrimaryCol:a(e,c,"uPrimaryCol"),uSecondaryCol:a(e,c,"uSecondaryCol"),uFogRange:a(e,c,"uFogRange"),uFade:a(e,c,"uFade")};e.useProgram(c),e.uniform1i(F.uHoloTex,0);const n=v(e,V,Z),G={program:n,uViewProj:a(e,n,"uViewProj"),uPoseZ:a(e,n,"uPoseZ"),uStageParams:a(e,n,"uStageParams"),uRoadSpine:a(e,n,"uRoadSpine"),uActiveFork:a(e,n,"uActiveFork"),uActiveForkFrame:a(e,n,"uActiveForkFrame"),uAnchor:a(e,n,"uAnchor"),uCatParams:a(e,n,"uCatParams"),uCatTime:a(e,n,"uCatTime"),uFlee:a(e,n,"uFlee"),uSkyColor:a(e,n,"uSkyColor"),uFogRange:a(e,n,"uFogRange"),uCamPos:a(e,n,"uCamPos"),uStyle:a(e,n,"uStyle")};return e.useProgram(null),{animeSky:d,building:h,line:C,signMesh:k,signOutline:A,tube:M,relief:P,holo3d:F,nekoCat:G,downsample:T,blur:B,composite:g}}function ne(e,t){e.deleteProgram(t.animeSky.program),e.deleteProgram(t.building.program),e.deleteProgram(t.line.program),e.deleteProgram(t.signMesh.program),e.deleteProgram(t.signOutline.program),e.deleteProgram(t.tube.program),e.deleteProgram(t.relief.program),e.deleteProgram(t.holo3d.program),e.deleteProgram(t.nekoCat.program),e.deleteProgram(t.downsample.program),e.deleteProgram(t.blur.program),e.deleteProgram(t.composite.program)}export{se as a,ne as d,re as i,ie as r};
