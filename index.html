@@ -4,28 +4,106 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#04050c" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://neonwalk.github.io/" />
+    <title>NeonWalk — Endless Procedural Tokyo Neon Street (WebGL2)</title>
     <meta
       name="description"
-      content="Walk endlessly through a procedural Tokyo neon street rendered live in WebGL2 — glowing signage, rain-slick alleys, diverging crossroads, and spatial lo-fi soundscapes."
+      content="NeonWalk is an endless interactive procedural neon street walk rendered live in WebGL2 — stroll glowing Tokyo-inspired alleys, choose diverging crossroads, switch Standard/Anime/CRT visual styles, and listen to spatial lo-fi soundscapes."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NeonWalk" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://neonwalk.github.io/" />
-    <meta property="og:title" content="NEON — Endless Japanese Neon Street" />
+    <meta property="og:title" content="NeonWalk — Endless Procedural Tokyo Neon Street" />
     <meta
       property="og:description"
-      content="Walk endlessly through a procedural Tokyo neon street rendered live in WebGL2 with diverging crossroads and spatial lo-fi soundscapes."
+      content="Walk endlessly through a procedural neon street rendered live in WebGL2 with diverging crossroads, Standard/Anime/CRT modes, and spatial lo-fi soundscapes."
     />
     <meta property="og:image" content="https://neonwalk.github.io/og-preview.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="NeonWalk first-person view down a glowing Japanese neon alley rendered live in WebGL2"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NEON — Endless Japanese Neon Street" />
+    <meta name="twitter:title" content="NeonWalk — Endless Procedural Tokyo Neon Street" />
     <meta
       name="twitter:description"
-      content="Walk endlessly through a procedural Tokyo neon street rendered live in WebGL2."
+      content="Walk endlessly through a procedural neon street rendered live in WebGL2 with diverging crossroads and spatial lo-fi soundscapes."
     />
     <meta name="twitter:image" content="https://neonwalk.github.io/og-preview.jpg" />
-    <title>NEON — Endless Japanese Neon Street</title>
+    <meta
+      name="twitter:image:alt"
+      content="NeonWalk first-person view down a glowing Japanese neon alley rendered live in WebGL2"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "NeonWalk",
+        "alternateName": "NeonWalk — Endless Procedural Neon Street",
+        "url": "https://neonwalk.github.io/",
+        "image": "https://neonwalk.github.io/og-preview.jpg",
+        "description": "An endless interactive procedural neon street walk rendered live in WebGL2 with glowing multi-story signage, diverging crossroads, Standard/Anime/CRT visual styles, Drone auto-fly mode, and spatial lo-fi soundscapes.",
+        "applicationCategory": "EntertainmentApplication",
+        "genre": ["Interactive Art", "Procedural 3D", "WebGL2", "Ambient Experience"],
+        "operatingSystem": "Any (WebGL2 Browser)",
+        "browserRequirements": "Requires JavaScript and WebGL2",
+        "inLanguage": ["en", "ja"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Infinite procedural 3D neon streets rendered live in WebGL2",
+          "Interactive Y-forks, T-junctions, crossroads, V-forks, and 5-way scramble intersections",
+          "Standard, Anime cel-shaded, and CRT visual display styles",
+          "Dark neon night mode and Bright daytime mode",
+          "Hands-free elevated Drone auto-fly mode",
+          "Spatial lo-fi music and street ambient soundscapes"
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        var host = window.location.hostname.toLowerCase();
+        var isLocal =
+          window.location.protocol === 'file:' ||
+          host === '' ||
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host === '0.0.0.0' ||
+          host === '[::1]' ||
+          host.endsWith('.local');
+        if (isLocal) {
+          window['ga-disable-G-YJN5T3RR4R'] = true;
+        }
+      })();
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YJN5T3RR4R"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      if (!window['ga-disable-G-YJN5T3RR4R']) {
+        gtag('js', new Date());
+        var cleanUrl = window.location.href;
+        try {
+          var parsedUrl = new URL(window.location.href);
+          parsedUrl.searchParams.delete('k');
+          cleanUrl = parsedUrl.toString();
+        } catch (e) {}
+        gtag('config', 'G-YJN5T3RR4R', {
+          page_location: cleanUrl,
+        });
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -37,15 +115,33 @@
       href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=M+PLUS+1p:wght@700;900&family=Noto+Sans+JP:wght@700;900&family=Shippori+Mincho:wght@700;800&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-DQPiN1oW.js"></script>
+    <script type="module" crossorigin src="/assets/index-DeRUWH3A.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/sign-renderer-Dj3rxMej.js">
     <link rel="modulepreload" crossorigin href="/assets/webgl-core-DpvZbhbY.js">
     <link rel="modulepreload" crossorigin href="/assets/street-gen-CGoANfGo.js">
     <link rel="stylesheet" crossorigin href="/assets/index-zWzrWr6Z.css">
   </head>
   <body>
-    <main class="stage" aria-label="Endless Japanese neon sign street">
-      <canvas id="neon-canvas" class="neon-canvas"></canvas>
+    <main class="stage" aria-label="NeonWalk — Endless procedural Japanese neon street">
+      <canvas id="neon-canvas" class="neon-canvas">
+        <h1>NeonWalk — Endless Procedural Tokyo Neon Street</h1>
+        <p>
+          Explore an infinite first-person procedural neon street rendered live in WebGL2. Wander past
+          towering vertical Japanese signage, iconic 3D street landmarks, and diverging Y-forks,
+          T-junctions, crossroads, and 5-way scramble intersections.
+        </p>
+        <p>
+          Switch between Standard, Anime, and CRT visual styles, toggle Dark neon night and Bright
+          daytime lighting, engage elevated Drone Mode for hands-free gliding, and enable spatial
+          lo-fi music and street ambiance.
+        </p>
+      </canvas>
+      <noscript>
+        <p style="padding: 2rem; color: #eef2ff; font-family: system-ui, sans-serif">
+          NeonWalk requires JavaScript and a WebGL2-capable browser to render the interactive 3D
+          procedural neon street.
+        </p>
+      </noscript>
 
       <aside class="hud" aria-label="Navigation controls">
         <div class="hud-top">
