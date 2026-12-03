@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-style="standard">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="Walk endlessly through a procedural Tokyo neon street rendered live in WebGL2 — glowing signage, rain-slick alleys, diverging crossroads, and spatial lo-fi soundscapes."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://neonwalk.github.io/" />
+    <meta property="og:title" content="NEON — Endless Japanese Neon Street" />
+    <meta
+      property="og:description"
+      content="Walk endlessly through a procedural Tokyo neon street rendered live in WebGL2 with diverging crossroads and spatial lo-fi soundscapes."
+    />
+    <meta property="og:image" content="https://neonwalk.github.io/og-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NEON — Endless Japanese Neon Street" />
+    <meta
+      name="twitter:description"
+      content="Walk endlessly through a procedural Tokyo neon street rendered live in WebGL2."
+    />
+    <meta name="twitter:image" content="https://neonwalk.github.io/og-preview.jpg" />
+    <title>NEON — Endless Japanese Neon Street</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23020206'/%3E%3Crect x='5' y='4' width='22' height='24' rx='4' fill='none' stroke='%2338f6ff' stroke-width='2.5'/%3E%3Cline x1='16' y1='9' x2='16' y2='23' stroke='%23ff2e93' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='11' y1='14' x2='21' y2='14' stroke='%23ff2e93' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=M+PLUS+1p:wght@700;900&family=Noto+Sans+JP:wght@700;900&family=Shippori+Mincho:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-tEINSynZ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/sign-renderer-jrq1wnuN.js">
+    <link rel="modulepreload" crossorigin href="/assets/webgl-core-DpvZbhbY.js">
+    <link rel="modulepreload" crossorigin href="/assets/street-gen-Dihe9IL6.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-zWzrWr6Z.css">
+  </head>
+  <body>
+    <main class="stage" aria-label="Endless Japanese neon sign street">
+      <canvas id="neon-canvas" class="neon-canvas"></canvas>
+
+      <aside class="hud" aria-label="Navigation controls">
+        <div class="hud-top">
+          <div class="hud-brand">
+            <span class="hud-jp" id="hud-district" lang="ja">ネオン街</span>
+            <span class="hud-meta" id="hud-distance" aria-live="off">0000m</span>
+          </div>
+          <div class="hud-actions">
+            <button
+              id="btn-audio"
+              class="hud-btn hud-btn-audio"
+              type="button"
+              data-mode="off"
+              aria-label="Audio: Off (click for Music + Street)"
+              title="Audio Off — Click for Music + Street (M)"
+            >
+              <svg class="hud-audio-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <g class="audio-icon-off">
+                  <path d="M2.2 6.1h2.4L8 3.2v9.6L4.6 9.9H2.2a.7.7 0 0 1-.7-.7V6.8a.7.7 0 0 1 .7-.7Z" fill="currentColor" />
+                  <path d="M10.6 6l3.4 4m0-4-3.4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+                <g class="audio-icon-music">
+                  <path d="M6.2 12.1V4.1l7-1.4v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M6.2 6.7l7-1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  <circle cx="4.5" cy="12.2" r="2" fill="currentColor" />
+                  <circle cx="11.5" cy="10.8" r="2" fill="currentColor" />
+                </g>
+                <g class="audio-icon-street">
+                  <path d="M2 13.8h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  <path d="M3 13.8V6.2h3.4v7.6M6.4 13.8V3.2h4.2v10.6M10.6 13.8V7.6H13v6.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                  <path d="M8.5 5.4v.8M8.5 7.9v.8M8.5 10.4v.8M4.7 8.4v.8M4.7 10.7v.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                </g>
+              </svg>
+              <span class="hud-audio-label" id="hud-audio-label">Audio</span>
+            </button>
+            <button
+              id="btn-drone"
+              class="hud-btn"
+              type="button"
+              aria-pressed="false"
+              title="Toggle Drone Mode: elevated slow auto-fly (F)"
+            >
+              Drone
+            </button>
+            <button
+              id="btn-style"
+              class="hud-btn"
+              type="button"
+              title="Cycle visual style: Standard / Anime / CRT (V)"
+            >
+              Standard
+            </button>
+            <button
+              type="button"
+              id="btn-theme"
+              class="hud-btn"
+              title="Toggle dark / bright mode (T)"
+            >
+              Bright
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div id="hud-fork" class="hud-fork" aria-hidden="true">
+            <span id="hud-fork-sep" class="hud-fork-sep" lang="ja" aria-hidden="true">分岐</span>
+            <div id="hud-fork-options" class="hud-fork-options"></div>
+          </div>
+
+          <p class="hud-hint" id="hud-hint">
+            <span class="hint-desktop">
+              Scroll, drag, or W/S/↑/↓ to walk · A/D or 1–4 choose turn · M audio · F drone · V style · T bright · H hide UI
+            </span>
+            <span class="hint-touch">
+              Touch &amp; tilt anywhere to walk · Tap branch at junctions · Drone to auto-fly
+            </span>
+          </p>
+        </div>
+
+        <div id="hud-joystick" class="hud-joystick" aria-hidden="true">
+          <span class="hud-joystick-ticks"></span>
+          <span id="hud-joystick-nub" class="hud-joystick-nub"></span>
+        </div>
+      </aside>
+    </main>
+
+  </body>
+</html>
