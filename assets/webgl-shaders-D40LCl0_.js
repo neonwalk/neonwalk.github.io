@@ -1,4 +1,4 @@
-import{a as A,F as L,b as M,d}from"./webgl-core-ZMDc3F-L.js";const v=`
+import{a as A,F as L,b as M,d}from"./webgl-core-DaOoj2Sl.js";const v=`
 float safePow(float x, float y) {
   return x <= 0.0 ? 0.0 : pow(max(x, 1e-6), y);
 }
