@@ -1671,7 +1671,7 @@ void main() {
       // Live 60 FPS Modern Tokyo Giant LCD/LED Video Wall Animation (both Normal & Akihabara modes):
       // 1) Crisp inner screen viewport mask keeping metallic bezel stationary
       float inScreenX = step(0.028, vUv.x) * step(vUv.x, 0.972);
-      float inStageY = step(0.032, vUv.y) * step(vUv.y, 0.875);
+      float inStageY = step(0.032, vUv.y) * step(vUv.y, 0.884);
       float inTickerY = step(0.888, vUv.y) * step(vUv.y, 0.972);
       float stageMask = inScreenX * inStageY;
       float tickerMask = inScreenX * inTickerY;
@@ -1687,7 +1687,7 @@ void main() {
         vec2 kbPan = vec2(sin(t * 0.58 + phase0 * 1.3) * 0.014, cos(t * 0.44 + phase0) * 0.008);
         vec2 stageCenter = vec2(0.5, 0.45);
         vec2 zoomed = stageCenter + (vUv - stageCenter) / kbZoom + kbPan;
-        sampleUv = clamp(zoomed, vec2(0.030, 0.034), vec2(0.970, 0.872));
+        sampleUv = clamp(zoomed, vec2(0.030, 0.034), vec2(0.970, 0.882));
       }
 
       // 4) Fine RGB LED pixel-pitch micro-grid + soft refresh scan shimmer
@@ -1703,14 +1703,14 @@ void main() {
       float diagSheen = exp(-(diagDist * diagDist)) * smoothstep(0.0, 0.08, sweepCycle) * (1.0 - smoothstep(0.55, 0.72, sweepCycle));
       vec3 sweepTint = mix(vec3(0.32, 0.92, 1.0), vec3(1.0, 0.52, 0.88), 0.5 + 0.5 * sin(t * 0.9 + phase0));
 
-      // 6) Live dancing 18-band spectrum equalizer bar along the lower stage edge
-      float eqBandY = smoothstep(0.818, 0.824, vUv.y) * (1.0 - smoothstep(0.868, 0.874, vUv.y)) * inScreenX;
+      // 6) Live dancing 18-band spectrum equalizer tucked cleanly along the lower stage rim (above ticker divider)
+      float eqBandY = smoothstep(0.858, 0.863, vUv.y) * (1.0 - smoothstep(0.878, 0.883, vUv.y)) * inScreenX;
       float barCount = 18.0;
       float barX = fract((vUv.x - 0.028) / 0.944 * barCount);
       float barIdx = floor((vUv.x - 0.028) / 0.944 * barCount);
       float barGap = step(0.18, barX) * step(barX, 0.82);
       float barAmp = 0.22 + 0.78 * (0.5 + 0.5 * sin(t * 6.4 + barIdx * 1.45 + phase0 * 2.0) * cos(t * 3.1 - barIdx * 0.85));
-      float barRelY = clamp((0.872 - vUv.y) / 0.052, 0.0, 1.0);
+      float barRelY = clamp((0.882 - vUv.y) / 0.024, 0.0, 1.0);
       float barLit = step(barRelY, barAmp) * barGap * eqBandY;
       vec3 eqCol = mix(vec3(0.18, 0.95, 1.0), vec3(1.0, 0.34, 0.82), barIdx / barCount);
 
@@ -1719,7 +1719,7 @@ void main() {
       float liveSpot = smoothstep(0.036, 0.008, length((vUv - vec2(0.82, 0.072)) * vec2(1.4, 1.0))) * stageMask;
 
       ledAdd = sweepTint * (diagSheen * 0.24 * stageMask)
-        + eqCol * (barLit * 0.42)
+        + eqCol * (barLit * 0.26)
         + vec3(1.0, 0.16, 0.28) * (liveSpot * liveBlink * 0.26);
     }
 
