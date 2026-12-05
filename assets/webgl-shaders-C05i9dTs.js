@@ -1,4 +1,4 @@
-import{a as U,F as L,b as M,d}from"./webgl-core-DaOoj2Sl.js";const v=`
+import{a as U,F as L,b as M,d}from"./webgl-core-CiiAfYk1.js";const v=`
 float safePow(float x, float y) {
   return x <= 0.0 ? 0.0 : pow(max(x, 1e-6), y);
 }
@@ -53,7 +53,8 @@ float stageCurveOffsetX(float relZ, float side, float cosDelta) {
   float absSide = abs(side);
   float signSide = side < 0.0 ? -1.0 : (side > 0.0 ? 1.0 : 0.0);
   bool isDivider = (absSide > 0.01 && absSide < 0.75);
-  float farSide = absSide > 0.75 ? signSide : 0.0;
+  bool isNoFarSwing = (absSide > 1.1 && absSide < 1.5);
+  float farSide = (absSide > 0.75 && !isNoFarSwing) ? signSide : 0.0;
   float nearWeight = isDivider ? clamp(side * 2.0, -1.0, 1.0) : (absSide > 0.75 ? signSide : 0.0);
   float farSpan = max(uStageParams.y - uStageParams.x, 1e-4);
   float nearStart = isDivider ? 3.5 : uStageParams.x;
