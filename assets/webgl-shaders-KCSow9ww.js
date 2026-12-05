@@ -1,4 +1,4 @@
-import{a as A,F as L,b as M,d}from"./webgl-core-DaOoj2Sl.js";const v=`
+import{a as U,F as L,b as M,d}from"./webgl-core-DaOoj2Sl.js";const v=`
 float safePow(float x, float y) {
   return x <= 0.0 ? 0.0 : pow(max(x, 1e-6), y);
 }
@@ -57,7 +57,7 @@ float stageCurveOffsetX(float relZ, float side, float cosDelta) {
   float nearWeight = isDivider ? clamp(side * 2.0, -1.0, 1.0) : (absSide > 0.75 ? signSide : 0.0);
   float farSpan = max(uStageParams.y - uStageParams.x, 1e-4);
   float nearStart = isDivider ? 3.5 : uStageParams.x;
-  float nearSpan = max(nearStart - (${A.toFixed(2)}), 1e-4);
+  float nearSpan = max(nearStart - (${U.toFixed(2)}), 1e-4);
   float farU = max(0.0, (relZ - uStageParams.x) / farSpan);
   float nearU = max(0.0, (nearStart - relZ) / nearSpan);
   float farTurnFade = max(0.0, cosDelta);
@@ -65,7 +65,7 @@ float stageCurveOffsetX(float relZ, float side, float cosDelta) {
   float nearOffset = uStageParams.w * safePow(nearU, ${M.toFixed(2)});
   return farSide * farOffset + nearWeight * nearOffset;
 }
-`,y=`${p}
+`,x=`${p}
 vec4 projectLocal3DSignVertex(vec3 localPos, out float outRelZ) {
   float sideSign = uSide < 0.0 ? -1.0 : 1.0;
   vec3 worldPos;
@@ -382,7 +382,7 @@ float evalVintageBuzz(float t, float phase0, float speed) {
   float dip = clamp(dip1 * 0.62 + dip2 * 0.45, 0.0, 0.68);
   return mix(1.08, 0.38, dip);
 }
-`,x=`#version 300 es
+`,b=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec2 aPos;
@@ -756,7 +756,7 @@ void main() {
   outColor = vec4(col, vFade);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,V=`#version 300 es
+`,N=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aVert;
@@ -954,7 +954,7 @@ void main() {
   vFacing = abs(cos(yaw));
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }
-`,N=`#version 300 es
+`,V=`#version 300 es
 precision highp float;
 
 uniform sampler2D uSpriteTex;
@@ -1466,7 +1466,7 @@ uniform float uSide;
 out vec2 vUv;
 out float vMatType;
 out float vRelZ;
-${y}
+${x}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1787,7 +1787,7 @@ uniform float uIsSide;
 uniform float uSide;
 
 out float vRelZ;
-${y}
+${x}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1833,7 +1833,7 @@ out vec3 vNormal;
 out vec3 vColor;
 out vec2 vAnimMeta;
 out float vRelZ;
-${y}
+${x}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -2187,7 +2187,7 @@ uniform float uSide;
 out vec2 vUv;
 out float vLayer;
 out float vRelZ;
-${y}
+${x}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -2744,60 +2744,53 @@ float diamondGlint(vec2 uv, vec2 center, float size, float twinkle) {
   return clamp((core * 1.15 + (rayH + rayV) * 0.68) * twinkle, 0.0, 1.4);
 }
 
-void main() {
-  float animT = uReducedMotion > 0.5 ? 0.0 : uTime;
-  float ySky = clamp(vUv.y - (uCamAngles.y - 0.183) * 0.36, 0.0, 1.0);
-  float parallaxX = uCamAngles.x * 0.55;
+vec3 evalBrightAnimeSky(float ySky, float parallaxX, float animT) {
+  // Iconic Makoto Shinkai daylight gradient: cerulean zenith -> bright azure mid -> sunlit peach-gold horizon
+  vec3 horizonCol = vec3(1.0, 0.90, 0.77);
+  vec3 midCol = vec3(0.46, 0.78, 0.99);
+  vec3 zenithCol = vec3(0.14, 0.44, 0.90);
 
-  if (uIsBright > 0.5) {
-    // Iconic Makoto Shinkai daylight gradient: cerulean zenith -> bright azure mid -> sunlit peach-gold horizon
-    vec3 horizonCol = vec3(1.0, 0.90, 0.77);
-    vec3 midCol = vec3(0.46, 0.78, 0.99);
-    vec3 zenithCol = vec3(0.14, 0.44, 0.90);
+  vec3 skyCol = mix(horizonCol, midCol, smoothstep(0.16, 0.56, ySky));
+  skyCol = mix(skyCol, zenithCol, smoothstep(0.52, 0.98, ySky));
 
-    vec3 skyCol = mix(horizonCol, midCol, smoothstep(0.16, 0.56, ySky));
-    skyCol = mix(skyCol, zenithCol, smoothstep(0.52, 0.98, ySky));
+  // Luminous sunlit horizon halo
+  vec2 sunPos = vec2(0.44 - parallaxX * 0.18, 0.38);
+  float sunDist = length((vUv - sunPos) * vec2(1.15, 1.65));
+  skyCol += vec3(1.0, 0.94, 0.80) * exp(-sunDist * 3.4) * 0.22;
 
-    // Luminous sunlit horizon halo
-    vec2 sunPos = vec2(0.44 - parallaxX * 0.18, 0.38);
-    float sunDist = length((vUv - sunPos) * vec2(1.15, 1.65));
-    skyCol += vec3(1.0, 0.94, 0.80) * exp(-sunDist * 3.4) * 0.22;
+  // Layered cel-shaded cumulus clouds (3 crisp smooth-stepped anime cel bands)
+  vec2 cloudP = vec2((vUv.x - 0.5) * 2.55 + parallaxX + animT * 0.014, (ySky - 0.22) * 2.15);
+  float cDens = animeCumulusDensity(cloudP, ySky);
+  float cLit = animeCumulusDensity(cloudP + vec2(-0.11, 0.14), ySky + 0.045);
 
-    // Layered cel-shaded cumulus clouds (3 crisp smooth-stepped anime cel bands)
-    vec2 cloudP = vec2((vUv.x - 0.5) * 2.55 + parallaxX + animT * 0.014, (ySky - 0.22) * 2.15);
-    float cDens = animeCumulusDensity(cloudP, ySky);
-    float cLit = animeCumulusDensity(cloudP + vec2(-0.11, 0.14), ySky + 0.045);
+  float cloudAlpha = smoothstep(0.42, 0.48, cDens) * smoothstep(0.16, 0.34, ySky);
+  float lightDiff = (cDens - cLit) * 2.6 + (ySky - 0.42) * 0.85;
 
-    float cloudAlpha = smoothstep(0.42, 0.48, cDens) * smoothstep(0.16, 0.34, ySky);
-    float lightDiff = (cDens - cLit) * 2.6 + (ySky - 0.42) * 0.85;
+  float bandMid = smoothstep(-0.10, 0.02, lightDiff);
+  float bandCrest = smoothstep(0.16, 0.28, lightDiff);
+  vec3 cloudShadow = vec3(0.55, 0.68, 0.88);
+  vec3 cloudMid = vec3(0.99, 0.95, 0.89);
+  vec3 cloudCrest = vec3(1.0, 0.995, 0.98);
+  vec3 cloudCol = mix(cloudShadow, cloudMid, bandMid);
+  cloudCol = mix(cloudCol, cloudCrest, bandCrest);
 
-    float bandMid = smoothstep(-0.10, 0.02, lightDiff);
-    float bandCrest = smoothstep(0.16, 0.28, lightDiff);
-    vec3 cloudShadow = vec3(0.55, 0.68, 0.88);
-    vec3 cloudMid = vec3(0.99, 0.95, 0.89);
-    vec3 cloudCrest = vec3(1.0, 0.995, 0.98);
-    vec3 cloudCol = mix(cloudShadow, cloudMid, bandMid);
-    cloudCol = mix(cloudCol, cloudCrest, bandCrest);
+  float rimMask = smoothstep(0.46, 0.54, cDens) * (1.0 - smoothstep(0.56, 0.72, cDens)) * bandCrest;
+  cloudCol = mix(cloudCol, vec3(1.0, 0.96, 0.88), rimMask * 0.55);
 
-    float rimMask = smoothstep(0.46, 0.54, cDens) * (1.0 - smoothstep(0.56, 0.72, cDens)) * bandCrest;
-    cloudCol = mix(cloudCol, vec3(1.0, 0.96, 0.88), rimMask * 0.55);
+  // High airy cirrus wisps
+  vec2 cirrusP = vec2((vUv.x - 0.5) * 3.2 + parallaxX * 0.6 + animT * 0.008, ySky * 5.8);
+  float cirrus = smoothstep(0.58, 0.72, skyFbm(cirrusP)) * smoothstep(0.58, 0.88, ySky) * 0.34;
+  skyCol = mix(skyCol, vec3(0.95, 0.98, 1.0), cirrus);
 
-    // High airy cirrus wisps
-    vec2 cirrusP = vec2((vUv.x - 0.5) * 3.2 + parallaxX * 0.6 + animT * 0.008, ySky * 5.8);
-    float cirrus = smoothstep(0.58, 0.72, skyFbm(cirrusP)) * smoothstep(0.58, 0.88, ySky) * 0.34;
-    skyCol = mix(skyCol, vec3(0.95, 0.98, 1.0), cirrus);
+  float horizonFade = smoothstep(0.14, 0.36, ySky);
+  skyCol = mix(skyCol, cloudCol, cloudAlpha * (0.28 + 0.72 * horizonFade));
 
-    float horizonFade = smoothstep(0.14, 0.36, ySky);
-    skyCol = mix(skyCol, cloudCol, cloudAlpha * (0.28 + 0.72 * horizonFade));
+  float bottomMist = 1.0 - smoothstep(0.0, 0.26, ySky);
+  skyCol = mix(skyCol, vec3(0.93, 0.92, 0.93), bottomMist * 0.45);
+  return clamp(skyCol, 0.0, 1.0);
+}
 
-    float bottomMist = 1.0 - smoothstep(0.0, 0.26, ySky);
-    skyCol = mix(skyCol, vec3(0.93, 0.92, 0.93), bottomMist * 0.45);
-
-    outColor = vec4(clamp(skyCol, 0.0, 1.0), 1.0);
-    outEmissive = vec4(0.0, 0.0, 0.0, 1.0);
-    return;
-  }
-
+vec3 evalNightAnimeSky(float ySky, float parallaxX, float animT) {
   // Iconic Akira / Your Name Tokyo night sky:
   // midnight cobalt zenith -> Prussian indigo -> warm violet-magenta Tokyo light-pollution haze + faint amber street glow
   vec3 nightZenith = vec3(0.03, 0.05, 0.16);
@@ -2849,7 +2842,29 @@ void main() {
       * starZone * 0.75;
   }
 
+  return clamp(skyCol, 0.0, 1.0);
+}
+
+void main() {
+  float animT = uReducedMotion > 0.5 ? 0.0 : uTime;
+  float ySky = clamp(vUv.y - (uCamAngles.y - 0.183) * 0.36, 0.0, 1.0);
+  float parallaxX = uCamAngles.x * 0.55;
+  float brightT = clamp(uIsBright, 0.0, 1.0);
+
+  vec3 skyCol;
+  if (brightT >= 0.999) {
+    skyCol = evalBrightAnimeSky(ySky, parallaxX, animT);
+  } else if (brightT <= 0.001) {
+    skyCol = evalNightAnimeSky(ySky, parallaxX, animT);
+  } else {
+    skyCol = mix(
+      evalNightAnimeSky(ySky, parallaxX, animT),
+      evalBrightAnimeSky(ySky, parallaxX, animT),
+      brightT
+    );
+  }
+
   outColor = vec4(clamp(skyCol, 0.0, 1.0), 1.0);
   outEmissive = vec4(0.0, 0.0, 0.0, 1.0);
 }
-`;function T(e,o,n){const t=e.createShader(o);if(!t)throw new Error("Failed to allocate WebGL2 shader");if(e.shaderSource(t,n),e.compileShader(t),!e.getShaderParameter(t,e.COMPILE_STATUS)){const m=e.getShaderInfoLog(t)??"Unknown shader compile error";throw e.deleteShader(t),new Error(`WebGL2 shader compilation failed: ${m}`)}return t}function u(e,o,n){const t=T(e,e.VERTEX_SHADER,o),m=T(e,e.FRAGMENT_SHADER,n),l=e.createProgram();if(!l)throw e.deleteShader(t),e.deleteShader(m),new Error("Failed to allocate WebGL2 program");if(e.attachShader(l,t),e.attachShader(l,m),e.linkProgram(l),e.deleteShader(t),e.deleteShader(m),!e.getProgramParameter(l,e.LINK_STATUS)){const S=e.getProgramInfoLog(l)??"Unknown program link error";throw e.deleteProgram(l),new Error(`WebGL2 program link failed: ${S}`)}return l}function a(e,o,n){const t=e.getUniformLocation(o,n);if(!t)throw new Error(`Missing required WebGL2 uniform "${n}"`);return t}function ie(e){const o=u(e,x,ae),n={program:o,uIsBright:a(e,o,"uIsBright"),uTime:a(e,o,"uTime"),uReducedMotion:a(e,o,"uReducedMotion"),uCamAngles:a(e,o,"uCamAngles")},t=u(e,Q,K),m={program:t,uViewProj:a(e,t,"uViewProj"),uPoseZ:a(e,t,"uPoseZ"),uStageParams:a(e,t,"uStageParams"),uRoadSpine:a(e,t,"uRoadSpine[0]"),uActiveFork:a(e,t,"uActiveFork"),uActiveForkFrame:a(e,t,"uActiveForkFrame"),uFaceColors:a(e,t,"uFaceColors[0]"),uSkyColor:a(e,t,"uSkyColor"),uFogRange:a(e,t,"uFogRange"),uCamPos:a(e,t,"uCamPos"),uLightCount:a(e,t,"uLightCount"),uLightPos:a(e,t,"uLightPos[0]"),uLightColor:a(e,t,"uLightColor[0]"),uAnimeMode:a(e,t,"uAnimeMode")},l=u(e,J,ee),S={program:l,uViewProj:a(e,l,"uViewProj"),uPoseZ:a(e,l,"uPoseZ"),uStageParams:a(e,l,"uStageParams"),uRoadSpine:a(e,l,"uRoadSpine[0]"),uActiveFork:a(e,l,"uActiveFork"),uActiveForkFrame:a(e,l,"uActiveForkFrame"),uLineColor:a(e,l,"uLineColor"),uFogRange:a(e,l,"uFogRange"),uLightCount:a(e,l,"uLightCount"),uLightPos:a(e,l,"uLightPos[0]"),uLightColor:a(e,l,"uLightColor[0]")},i=u(e,W,O),w={program:i,uViewProj:a(e,i,"uViewProj"),uPoseZ:a(e,i,"uPoseZ"),uStageParams:a(e,i,"uStageParams"),uRoadSpine:a(e,i,"uRoadSpine[0]"),uActiveFork:a(e,i,"uActiveFork"),uActiveForkFrame:a(e,i,"uActiveForkFrame"),uAnchorWorld:a(e,i,"uAnchorWorld"),uIsSide:a(e,i,"uIsSide"),uSide:a(e,i,"uSide"),uSkyColor:a(e,i,"uSkyColor"),uSolidFillColor:a(e,i,"uSolidFillColor"),uFogRange:a(e,i,"uFogRange"),uNearFade:a(e,i,"uNearFade"),uFaceAnim:a(e,i,"uFaceAnim"),uFault:a(e,i,"uFault"),uThemeSwitch:a(e,i,"uThemeSwitch"),uGlitch:a(e,i,"uGlitch"),uColorTex:a(e,i,"uColorTex"),uEmissiveTex:a(e,i,"uEmissiveTex")};e.useProgram(i),e.uniform1i(w.uColorTex,0),e.uniform1i(w.uEmissiveTex,1);const c=u(e,_,j),F={program:c,uViewProj:a(e,c,"uViewProj"),uPoseZ:a(e,c,"uPoseZ"),uStageParams:a(e,c,"uStageParams"),uRoadSpine:a(e,c,"uRoadSpine[0]"),uActiveFork:a(e,c,"uActiveFork"),uActiveForkFrame:a(e,c,"uActiveForkFrame"),uAnchorWorld:a(e,c,"uAnchorWorld"),uIsSide:a(e,c,"uIsSide"),uSide:a(e,c,"uSide"),uLineColor:a(e,c,"uLineColor"),uFogRange:a(e,c,"uFogRange"),uNearFade:a(e,c,"uNearFade")},r=u(e,X,q),U={program:r,uViewProj:a(e,r,"uViewProj"),uPoseZ:a(e,r,"uPoseZ"),uStageParams:a(e,r,"uStageParams"),uRoadSpine:a(e,r,"uRoadSpine[0]"),uActiveFork:a(e,r,"uActiveFork"),uActiveForkFrame:a(e,r,"uActiveForkFrame"),uAnchorWorld:a(e,r,"uAnchorWorld"),uIsSide:a(e,r,"uIsSide"),uSide:a(e,r,"uSide"),uSkyColor:a(e,r,"uSkyColor"),uFogRange:a(e,r,"uFogRange"),uParams:a(e,r,"uParams"),uAnimA:a(e,r,"uAnimA"),uAnimB:a(e,r,"uAnimB"),uThemeSwitch:a(e,r,"uThemeSwitch"),uGlitch:a(e,r,"uGlitch")},s=u(e,Y,$),C={program:s,uViewProj:a(e,s,"uViewProj"),uPoseZ:a(e,s,"uPoseZ"),uStageParams:a(e,s,"uStageParams"),uRoadSpine:a(e,s,"uRoadSpine[0]"),uActiveFork:a(e,s,"uActiveFork"),uActiveForkFrame:a(e,s,"uActiveForkFrame"),uAnchorWorld:a(e,s,"uAnchorWorld"),uIsSide:a(e,s,"uIsSide"),uSide:a(e,s,"uSide"),uSkyColor:a(e,s,"uSkyColor"),uFogRange:a(e,s,"uFogRange"),uParams:a(e,s,"uParams"),uAnimA:a(e,s,"uAnimA"),uAnimB:a(e,s,"uAnimB"),uIsBright:a(e,s,"uIsBright"),uThemeSwitch:a(e,s,"uThemeSwitch"),uGlitch:a(e,s,"uGlitch"),uReliefTex:a(e,s,"uReliefTex"),uEmissiveTex:a(e,s,"uEmissiveTex")};e.useProgram(s),e.uniform1i(C.uReliefTex,0),e.uniform1i(C.uEmissiveTex,1);const g=u(e,x,I),P={program:g,uTex:a(e,g,"uTex"),uSrcTexelSize:a(e,g,"uSrcTexelSize")};e.useProgram(g),e.uniform1i(P.uTex,0);const b=u(e,x,Z),R={program:b,uTex:a(e,b,"uTex"),uStep:a(e,b,"uStep")};e.useProgram(b),e.uniform1i(R.uTex,0);const f=u(e,x,H),h={program:f,uSceneTex:a(e,f,"uSceneTex"),uBloomHalf:a(e,f,"uBloomHalf"),uBloomQuarter:a(e,f,"uBloomQuarter"),uBloomEighth:a(e,f,"uBloomEighth"),uGlowEnabled:a(e,f,"uGlowEnabled"),uDisplayStyle:a(e,f,"uDisplayStyle"),uIsBright:a(e,f,"uIsBright"),uTime:a(e,f,"uTime"),uResolution:a(e,f,"uResolution"),uReducedMotion:a(e,f,"uReducedMotion")};return e.useProgram(f),e.uniform1i(h.uSceneTex,0),e.uniform1i(h.uBloomHalf,1),e.uniform1i(h.uBloomQuarter,2),e.uniform1i(h.uBloomEighth,3),e.useProgram(null),{animeSky:n,building:m,line:S,signMesh:w,signOutline:F,tube:U,relief:C,holo3d:null,nekoCat:null,nekoPaper:null,downsample:P,blur:R,composite:h}}function se(e){const o=u(e,G,E),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uHoloTime:a(e,o,"uHoloTime"),uHoloTex:a(e,o,"uHoloTex"),uPrimaryCol:a(e,o,"uPrimaryCol"),uSecondaryCol:a(e,o,"uSecondaryCol"),uFogRange:a(e,o,"uFogRange"),uFade:a(e,o,"uFade")};return e.useProgram(o),e.uniform1i(n.uHoloTex,0),e.useProgram(null),n}function re(e){const o=u(e,z,D);return{program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uCatParams:a(e,o,"uCatParams"),uCatTime:a(e,o,"uCatTime"),uFlee:a(e,o,"uFlee"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uCamPos:a(e,o,"uCamPos"),uStyle:a(e,o,"uStyle")}}function ne(e){const o=u(e,V,N),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uStageParams:a(e,o,"uStageParams"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uPaperParams:a(e,o,"uPaperParams"),uPivot:a(e,o,"uPivot"),uPaperTime:a(e,o,"uPaperTime"),uFlee:a(e,o,"uFlee"),uSpriteTex:a(e,o,"uSpriteTex"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uStyle:a(e,o,"uStyle")};return e.useProgram(o),e.uniform1i(n.uSpriteTex,0),e.useProgram(null),n}function ce(e,o){e.deleteProgram(o.animeSky.program),e.deleteProgram(o.building.program),e.deleteProgram(o.line.program),e.deleteProgram(o.signMesh.program),e.deleteProgram(o.signOutline.program),e.deleteProgram(o.tube.program),e.deleteProgram(o.relief.program),o.holo3d&&e.deleteProgram(o.holo3d.program),o.nekoCat&&e.deleteProgram(o.nekoCat.program),o.nekoPaper&&e.deleteProgram(o.nekoPaper.program),e.deleteProgram(o.downsample.program),e.deleteProgram(o.blur.program),e.deleteProgram(o.composite.program)}export{le as a,se as b,re as c,ce as d,ne as e,ie as i,te as r};
+`;function T(e,o,n){const t=e.createShader(o);if(!t)throw new Error("Failed to allocate WebGL2 shader");if(e.shaderSource(t,n),e.compileShader(t),!e.getShaderParameter(t,e.COMPILE_STATUS)){const m=e.getShaderInfoLog(t)??"Unknown shader compile error";throw e.deleteShader(t),new Error(`WebGL2 shader compilation failed: ${m}`)}return t}function u(e,o,n){const t=T(e,e.VERTEX_SHADER,o),m=T(e,e.FRAGMENT_SHADER,n),l=e.createProgram();if(!l)throw e.deleteShader(t),e.deleteShader(m),new Error("Failed to allocate WebGL2 program");if(e.attachShader(l,t),e.attachShader(l,m),e.linkProgram(l),e.deleteShader(t),e.deleteShader(m),!e.getProgramParameter(l,e.LINK_STATUS)){const S=e.getProgramInfoLog(l)??"Unknown program link error";throw e.deleteProgram(l),new Error(`WebGL2 program link failed: ${S}`)}return l}function a(e,o,n){const t=e.getUniformLocation(o,n);if(!t)throw new Error(`Missing required WebGL2 uniform "${n}"`);return t}function ie(e){const o=u(e,b,ae),n={program:o,uIsBright:a(e,o,"uIsBright"),uTime:a(e,o,"uTime"),uReducedMotion:a(e,o,"uReducedMotion"),uCamAngles:a(e,o,"uCamAngles")},t=u(e,Q,K),m={program:t,uViewProj:a(e,t,"uViewProj"),uPoseZ:a(e,t,"uPoseZ"),uStageParams:a(e,t,"uStageParams"),uRoadSpine:a(e,t,"uRoadSpine[0]"),uActiveFork:a(e,t,"uActiveFork"),uActiveForkFrame:a(e,t,"uActiveForkFrame"),uFaceColors:a(e,t,"uFaceColors[0]"),uSkyColor:a(e,t,"uSkyColor"),uFogRange:a(e,t,"uFogRange"),uCamPos:a(e,t,"uCamPos"),uLightCount:a(e,t,"uLightCount"),uLightPos:a(e,t,"uLightPos[0]"),uLightColor:a(e,t,"uLightColor[0]"),uAnimeMode:a(e,t,"uAnimeMode")},l=u(e,J,ee),S={program:l,uViewProj:a(e,l,"uViewProj"),uPoseZ:a(e,l,"uPoseZ"),uStageParams:a(e,l,"uStageParams"),uRoadSpine:a(e,l,"uRoadSpine[0]"),uActiveFork:a(e,l,"uActiveFork"),uActiveForkFrame:a(e,l,"uActiveForkFrame"),uLineColor:a(e,l,"uLineColor"),uFogRange:a(e,l,"uFogRange"),uLightCount:a(e,l,"uLightCount"),uLightPos:a(e,l,"uLightPos[0]"),uLightColor:a(e,l,"uLightColor[0]")},i=u(e,W,O),w={program:i,uViewProj:a(e,i,"uViewProj"),uPoseZ:a(e,i,"uPoseZ"),uStageParams:a(e,i,"uStageParams"),uRoadSpine:a(e,i,"uRoadSpine[0]"),uActiveFork:a(e,i,"uActiveFork"),uActiveForkFrame:a(e,i,"uActiveForkFrame"),uAnchorWorld:a(e,i,"uAnchorWorld"),uIsSide:a(e,i,"uIsSide"),uSide:a(e,i,"uSide"),uSkyColor:a(e,i,"uSkyColor"),uSolidFillColor:a(e,i,"uSolidFillColor"),uFogRange:a(e,i,"uFogRange"),uNearFade:a(e,i,"uNearFade"),uFaceAnim:a(e,i,"uFaceAnim"),uFault:a(e,i,"uFault"),uThemeSwitch:a(e,i,"uThemeSwitch"),uGlitch:a(e,i,"uGlitch"),uColorTex:a(e,i,"uColorTex"),uEmissiveTex:a(e,i,"uEmissiveTex")};e.useProgram(i),e.uniform1i(w.uColorTex,0),e.uniform1i(w.uEmissiveTex,1);const c=u(e,_,j),F={program:c,uViewProj:a(e,c,"uViewProj"),uPoseZ:a(e,c,"uPoseZ"),uStageParams:a(e,c,"uStageParams"),uRoadSpine:a(e,c,"uRoadSpine[0]"),uActiveFork:a(e,c,"uActiveFork"),uActiveForkFrame:a(e,c,"uActiveForkFrame"),uAnchorWorld:a(e,c,"uAnchorWorld"),uIsSide:a(e,c,"uIsSide"),uSide:a(e,c,"uSide"),uLineColor:a(e,c,"uLineColor"),uFogRange:a(e,c,"uFogRange"),uNearFade:a(e,c,"uNearFade")},r=u(e,X,q),A={program:r,uViewProj:a(e,r,"uViewProj"),uPoseZ:a(e,r,"uPoseZ"),uStageParams:a(e,r,"uStageParams"),uRoadSpine:a(e,r,"uRoadSpine[0]"),uActiveFork:a(e,r,"uActiveFork"),uActiveForkFrame:a(e,r,"uActiveForkFrame"),uAnchorWorld:a(e,r,"uAnchorWorld"),uIsSide:a(e,r,"uIsSide"),uSide:a(e,r,"uSide"),uSkyColor:a(e,r,"uSkyColor"),uFogRange:a(e,r,"uFogRange"),uParams:a(e,r,"uParams"),uAnimA:a(e,r,"uAnimA"),uAnimB:a(e,r,"uAnimB"),uThemeSwitch:a(e,r,"uThemeSwitch"),uGlitch:a(e,r,"uGlitch")},s=u(e,Y,$),C={program:s,uViewProj:a(e,s,"uViewProj"),uPoseZ:a(e,s,"uPoseZ"),uStageParams:a(e,s,"uStageParams"),uRoadSpine:a(e,s,"uRoadSpine[0]"),uActiveFork:a(e,s,"uActiveFork"),uActiveForkFrame:a(e,s,"uActiveForkFrame"),uAnchorWorld:a(e,s,"uAnchorWorld"),uIsSide:a(e,s,"uIsSide"),uSide:a(e,s,"uSide"),uSkyColor:a(e,s,"uSkyColor"),uFogRange:a(e,s,"uFogRange"),uParams:a(e,s,"uParams"),uAnimA:a(e,s,"uAnimA"),uAnimB:a(e,s,"uAnimB"),uIsBright:a(e,s,"uIsBright"),uThemeSwitch:a(e,s,"uThemeSwitch"),uGlitch:a(e,s,"uGlitch"),uReliefTex:a(e,s,"uReliefTex"),uEmissiveTex:a(e,s,"uEmissiveTex")};e.useProgram(s),e.uniform1i(C.uReliefTex,0),e.uniform1i(C.uEmissiveTex,1);const g=u(e,b,I),P={program:g,uTex:a(e,g,"uTex"),uSrcTexelSize:a(e,g,"uSrcTexelSize")};e.useProgram(g),e.uniform1i(P.uTex,0);const y=u(e,b,Z),R={program:y,uTex:a(e,y,"uTex"),uStep:a(e,y,"uStep")};e.useProgram(y),e.uniform1i(R.uTex,0);const f=u(e,b,H),h={program:f,uSceneTex:a(e,f,"uSceneTex"),uBloomHalf:a(e,f,"uBloomHalf"),uBloomQuarter:a(e,f,"uBloomQuarter"),uBloomEighth:a(e,f,"uBloomEighth"),uGlowEnabled:a(e,f,"uGlowEnabled"),uDisplayStyle:a(e,f,"uDisplayStyle"),uIsBright:a(e,f,"uIsBright"),uTime:a(e,f,"uTime"),uResolution:a(e,f,"uResolution"),uReducedMotion:a(e,f,"uReducedMotion")};return e.useProgram(f),e.uniform1i(h.uSceneTex,0),e.uniform1i(h.uBloomHalf,1),e.uniform1i(h.uBloomQuarter,2),e.uniform1i(h.uBloomEighth,3),e.useProgram(null),{animeSky:n,building:m,line:S,signMesh:w,signOutline:F,tube:A,relief:C,holo3d:null,nekoCat:null,nekoPaper:null,downsample:P,blur:R,composite:h}}function se(e){const o=u(e,G,E),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uHoloTime:a(e,o,"uHoloTime"),uHoloTex:a(e,o,"uHoloTex"),uPrimaryCol:a(e,o,"uPrimaryCol"),uSecondaryCol:a(e,o,"uSecondaryCol"),uFogRange:a(e,o,"uFogRange"),uFade:a(e,o,"uFade")};return e.useProgram(o),e.uniform1i(n.uHoloTex,0),e.useProgram(null),n}function re(e){const o=u(e,z,D);return{program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uCatParams:a(e,o,"uCatParams"),uCatTime:a(e,o,"uCatTime"),uFlee:a(e,o,"uFlee"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uCamPos:a(e,o,"uCamPos"),uStyle:a(e,o,"uStyle")}}function ne(e){const o=u(e,N,V),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uStageParams:a(e,o,"uStageParams"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uPaperParams:a(e,o,"uPaperParams"),uPivot:a(e,o,"uPivot"),uPaperTime:a(e,o,"uPaperTime"),uFlee:a(e,o,"uFlee"),uSpriteTex:a(e,o,"uSpriteTex"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uStyle:a(e,o,"uStyle")};return e.useProgram(o),e.uniform1i(n.uSpriteTex,0),e.useProgram(null),n}function ce(e,o){e.deleteProgram(o.animeSky.program),e.deleteProgram(o.building.program),e.deleteProgram(o.line.program),e.deleteProgram(o.signMesh.program),e.deleteProgram(o.signOutline.program),e.deleteProgram(o.tube.program),e.deleteProgram(o.relief.program),o.holo3d&&e.deleteProgram(o.holo3d.program),o.nekoCat&&e.deleteProgram(o.nekoCat.program),o.nekoPaper&&e.deleteProgram(o.nekoPaper.program),e.deleteProgram(o.downsample.program),e.deleteProgram(o.blur.program),e.deleteProgram(o.composite.program)}export{le as a,se as b,re as c,ce as d,ne as e,ie as i,te as r};
