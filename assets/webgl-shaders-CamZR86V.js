@@ -1,4 +1,4 @@
-import{aa as M,ab as E,ac as G,b as p}from"./webgl-core-BUhGt_XY.js";const v=`float safePow(float x, float y) {
+import{ae as M,af as E,ag as G,b as p}from"./webgl-core-Bi7mRMYK.js";const v=`float safePow(float x, float y) {
 return x <= 0.0 ? 0.0 : pow(max(x, 1e-6), y);
 }
 vec3 safeNormalize(vec3 v, vec3 fallback) {
