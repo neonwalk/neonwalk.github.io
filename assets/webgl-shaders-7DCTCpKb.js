@@ -1,4 +1,4 @@
-import{a as U,F as L,b as M,d}from"./webgl-core-CiiAfYk1.js";const v=`
+import{a as M,F as G,b as E,d as p}from"./webgl-core-BcGDt4hR.js";const v=`
 float safePow(float x, float y) {
   return x <= 0.0 ? 0.0 : pow(max(x, 1e-6), y);
 }
@@ -7,7 +7,7 @@ vec3 safeNormalize(vec3 v, vec3 fallback) {
   float len = length(v);
   return len > 1e-4 ? (v / len) : fallback;
 }
-`,p=`${v}
+`,h=`${v}
 uniform vec4 uRoadSpine[24];
 uniform vec4 uActiveFork;
 uniform vec4 uActiveForkFrame;
@@ -58,15 +58,15 @@ float stageCurveOffsetX(float relZ, float side, float cosDelta) {
   float nearWeight = isDivider ? clamp(side * 2.0, -1.0, 1.0) : (absSide > 0.75 ? signSide : 0.0);
   float farSpan = max(uStageParams.y - uStageParams.x, 1e-4);
   float nearStart = isDivider ? 3.5 : uStageParams.x;
-  float nearSpan = max(nearStart - (${U.toFixed(2)}), 1e-4);
+  float nearSpan = max(nearStart - (${M.toFixed(2)}), 1e-4);
   float farU = max(0.0, (relZ - uStageParams.x) / farSpan);
   float nearU = max(0.0, (nearStart - relZ) / nearSpan);
   float farTurnFade = max(0.0, cosDelta);
-  float farOffset = uStageParams.z * farTurnFade * safePow(farU, ${L.toFixed(2)});
-  float nearOffset = uStageParams.w * safePow(nearU, ${M.toFixed(2)});
+  float farOffset = uStageParams.z * farTurnFade * safePow(farU, ${G.toFixed(2)});
+  float nearOffset = uStageParams.w * safePow(nearU, ${E.toFixed(2)});
   return farSide * farOffset + nearWeight * nearOffset;
 }
-`,x=`${p}
+`,S=`${h}
 vec4 projectLocal3DSignVertex(vec3 localPos, out float outRelZ) {
   float sideSign = uSide < 0.0 ? -1.0 : 1.0;
   vec3 worldPos;
@@ -96,7 +96,7 @@ vec4 projectLocal3DSignVertex(vec3 localPos, out float outRelZ) {
   }
   return uViewProj * vec4(worldPos, 1.0);
 }
-`,k=`
+`,P=`
 float hash11(float p) {
   p = fract(p * 0.1031);
   p *= p + 33.33;
@@ -362,7 +362,7 @@ void evalSignGlitch(
   float scan = 0.5 + 0.5 * sin(uv.y * 150.0 + t * 34.0 + seed * 19.0);
   outDim = 1.0 - (0.16 * g * scan + 0.22 * g * step(0.92, fineRnd)) * intensity;
 }
-`,B=`${v}${k}
+`,A=`${v}${P}
 float evalCascadeLevel(float pos01, float t, float phase0, float speed) {
   float cyc = fract(t * (speed * 0.24) + phase0 * 0.15915);
   float sweepHead = smoothstep(0.0, 0.54, cyc);
@@ -393,7 +393,7 @@ void main() {
   vUv = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
-`,G=`#version 300 es
+`,z=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -410,7 +410,7 @@ out vec2 vUv;
 out float vPart;
 out float vRelZ;
 out vec3 vLocalPos;
-${p}
+${h}
 vec3 rotateY3D(vec3 p, float a) {
   float c = cos(a);
   float s = sin(a);
@@ -461,7 +461,7 @@ void main() {
   vLocalPos = aPos;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }
-`,E=`#version 300 es
+`,D=`#version 300 es
 precision highp float;
 
 uniform sampler2D uHoloTex;
@@ -478,7 +478,7 @@ in vec3 vLocalPos;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
-${v}${k}
+${v}${P}
 void main() {
   float t = uHoloTime.x;
   float phase = uHoloTime.y;
@@ -593,7 +593,7 @@ void main() {
   outColor = vec4(col, alpha);
   outEmissive = isBright > 0.5 ? vec4(0.0, 0.0, 0.0, 0.0) : vec4(col * emGain, alpha);
 }
-`,z=`#version 300 es
+`,N=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -614,7 +614,7 @@ out vec3 vColor;
 out float vRelZ;
 out vec3 vWorldPos;
 out float vFade;
-${p}
+${h}
 
 vec3 rotY(vec3 v, float a) {
   float c = cos(a);
@@ -698,7 +698,7 @@ void main() {
   vFade = baseFade * fleeFade;
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }
-`,D=`#version 300 es
+`,V=`#version 300 es
 precision highp float;
 
 uniform vec3 uSkyColor;
@@ -757,7 +757,7 @@ void main() {
   outColor = vec4(col, vFade);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,N=`#version 300 es
+`,I=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aVert;
@@ -776,7 +776,7 @@ out float vLayer;
 out float vRelZ;
 out float vFade;
 out float vFacing;
-${p}
+${h}
 
 vec3 rotY(vec3 v, float a) {
   float c = cos(a);
@@ -955,7 +955,7 @@ void main() {
   vFacing = abs(cos(yaw));
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }
-`,V=`#version 300 es
+`,Z=`#version 300 es
 precision highp float;
 
 uniform sampler2D uSpriteTex;
@@ -1007,7 +1007,7 @@ void main() {
   outColor = vec4(finalCol, alpha * fogVis);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,I=`#version 300 es
+`,H=`#version 300 es
 precision highp float;
 
 uniform sampler2D uTex;
@@ -1032,7 +1032,7 @@ void main() {
   vec3 c3 = safeRgb(texture(uTex, vUv + vec2( d.x,  d.y)).rgb);
   fragColor = vec4((c0 + c1 + c2 + c3) * 0.25, 1.0);
 }
-`,Z=`#version 300 es
+`,_=`#version 300 es
 precision highp float;
 
 uniform sampler2D uTex;
@@ -1042,20 +1042,55 @@ in vec2 vUv;
 out vec4 fragColor;
 
 void main() {
-  vec3 sum = texture(uTex, vUv).rgb * 0.22702703;
-  sum += (texture(uTex, vUv + uStep * 1.0).rgb + texture(uTex, vUv - uStep * 1.0).rgb) * 0.19459459;
-  sum += (texture(uTex, vUv + uStep * 2.0).rgb + texture(uTex, vUv - uStep * 2.0).rgb) * 0.12162162;
-  sum += (texture(uTex, vUv + uStep * 3.0).rgb + texture(uTex, vUv - uStep * 3.0).rgb) * 0.05405405;
-  sum += (texture(uTex, vUv + uStep * 4.0).rgb + texture(uTex, vUv - uStep * 4.0).rgb) * 0.01621622;
+  // 5-tap hardware-bilinear Gaussian blur (exact match for 9-tap kernel, 44% fewer texture fetches)
+  vec3 sum = texture(uTex, vUv).rgb * 0.2270270270;
+  sum += (texture(uTex, vUv + uStep * 1.3846153846).rgb + texture(uTex, vUv - uStep * 1.3846153846).rgb) * 0.3162162162;
+  sum += (texture(uTex, vUv + uStep * 3.2307692308).rgb + texture(uTex, vUv - uStep * 3.2307692308).rgb) * 0.0702702703;
   fragColor = vec4(sum, 1.0);
 }
-`,H=`#version 300 es
+`,O=`#version 300 es
+precision highp float;
+
+uniform sampler2D uBloomHalf;
+uniform vec2 uTexelSize;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+void main() {
+  // Precompute Dark Anime horizontal anamorphic streaks & 4-point starburst once at quarter-res
+  // instead of 10 RGBA16F fetches per 4K pixel in COMPOSITE_FRAG_SRC
+  vec2 hStep = vec2(uTexelSize.x, 0.0);
+  vec2 vStep = vec2(0.0, uTexelSize.y);
+
+  vec3 hTapNear = max(texture(uBloomHalf, vUv + hStep * 3.0).rgb, vec3(0.0)) +
+                  max(texture(uBloomHalf, vUv - hStep * 3.0).rgb, vec3(0.0));
+  vec3 hTapMid  = max(texture(uBloomHalf, vUv + hStep * 6.5).rgb, vec3(0.0)) +
+                  max(texture(uBloomHalf, vUv - hStep * 6.5).rgb, vec3(0.0));
+  vec3 hTapFar  = max(texture(uBloomHalf, vUv + hStep * 12.0).rgb, vec3(0.0)) +
+                  max(texture(uBloomHalf, vUv - hStep * 12.0).rgb, vec3(0.0));
+  vec3 anamorphic = hTapNear * 0.28 + hTapMid * 0.18 + hTapFar * 0.10;
+  vec3 flarePeak = max(anamorphic - vec3(0.20), vec3(0.0));
+  vec3 flareTinted = mix(flarePeak, flarePeak * vec3(0.92, 0.97, 1.18), 0.36);
+
+  vec3 vTapNear = max(texture(uBloomHalf, vUv + vStep * 2.8).rgb, vec3(0.0)) +
+                  max(texture(uBloomHalf, vUv - vStep * 2.8).rgb, vec3(0.0));
+  vec3 vTapMid  = max(texture(uBloomHalf, vUv + vStep * 6.0).rgb, vec3(0.0)) +
+                  max(texture(uBloomHalf, vUv - vStep * 6.0).rgb, vec3(0.0));
+  vec3 vRay = max(vTapNear * 0.34 + vTapMid * 0.18 - vec3(0.32), vec3(0.0));
+  vec3 hRay = max(hTapNear * 0.34 - vec3(0.34), vec3(0.0));
+  vec3 starburst = (vRay * 0.56 + hRay * 0.36) * vec3(1.10, 0.98, 1.14);
+
+  fragColor = vec4(flareTinted * 0.62 + starburst, 1.0);
+}
+`,W=`#version 300 es
 precision highp float;
 
 uniform sampler2D uSceneTex;
 uniform sampler2D uBloomHalf;
 uniform sampler2D uBloomQuarter;
 uniform sampler2D uBloomEighth;
+uniform sampler2D uAnimeFlare;
 uniform float uGlowEnabled;
 uniform float uDisplayStyle;
 uniform float uIsBright;
@@ -1136,7 +1171,7 @@ vec3 evalAnimeMotes(vec2 uv, float aspect, float animT, float isBright) {
 void main() {
   // 0 = Standard (bit-for-bit preserved original composite path)
   if (uDisplayStyle < 0.5) {
-    vec3 scene = safeRgb(texture(uSceneTex, vUv).rgb);
+    vec3 scene = texture(uSceneTex, vUv).rgb;
     if (uGlowEnabled < 0.5) {
       fragColor = vec4(clamp(scene, 0.0, 1.0), 1.0);
       return;
@@ -1157,108 +1192,92 @@ void main() {
 
   // 1 = Japanese Anime (bold G-pen ink lineart, cel-painted stepping, split grading, OVA starburst + halation, drifting motes, 35mm cel grain)
   if (uDisplayStyle < 1.5) {
-    vec3 scene = safeRgb(texture(uSceneTex, vUv).rgb);
+    // uSceneTex is RGBA8 (no NaN/Inf possible) — skip redundant safeRgb checks
+    vec3 scene = texture(uSceneTex, vUv).rgb;
     vec2 invRes = 1.0 / max(uResolution, vec2(1.0));
     float aspect = uResolution.x / max(uResolution.y, 1.0);
+    float pxScale = max(1.0, uResolution.y / 1080.0);
+    vec2 edgeStep = invRes * pxScale;
     float animT = uReducedMotion > 0.5 ? 0.0 : uTime;
+    float brightT = clamp(uIsBright, 0.0, 1.0);
 
-    // 3x3 RGB Sobel edge detection for bold G-pen ink lineart
-    vec3 tl = safeRgb(texture(uSceneTex, vUv + vec2(-invRes.x,  invRes.y)).rgb);
-    vec3 tc = safeRgb(texture(uSceneTex, vUv + vec2(      0.0,  invRes.y)).rgb);
-    vec3 tr = safeRgb(texture(uSceneTex, vUv + vec2( invRes.x,  invRes.y)).rgb);
-    vec3 ml = safeRgb(texture(uSceneTex, vUv + vec2(-invRes.x,       0.0)).rgb);
-    vec3 mr = safeRgb(texture(uSceneTex, vUv + vec2( invRes.x,       0.0)).rgb);
-    vec3 bl = safeRgb(texture(uSceneTex, vUv + vec2(-invRes.x, -invRes.y)).rgb);
-    vec3 bc = safeRgb(texture(uSceneTex, vUv + vec2(      0.0, -invRes.y)).rgb);
-    vec3 br = safeRgb(texture(uSceneTex, vUv + vec2( invRes.x, -invRes.y)).rgb);
+    // Resolution-normalized 5-tap cross RGB edge detector (44% fewer 4K scene reads, consistent G-pen line weight on 4K)
+    vec3 tc = texture(uSceneTex, vUv + vec2(0.0,  edgeStep.y)).rgb;
+    vec3 bc = texture(uSceneTex, vUv - vec2(0.0,  edgeStep.y)).rgb;
+    vec3 ml = texture(uSceneTex, vUv - vec2(edgeStep.x,  0.0)).rgb;
+    vec3 mr = texture(uSceneTex, vUv + vec2(edgeStep.x,  0.0)).rgb;
 
-    vec3 gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
-    vec3 gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
-    float edgeMag = sqrt(dot(gx, gx) + dot(gy, gy)) * 0.25;
+    vec3 gx = mr - ml;
+    vec3 gy = bc - tc;
+    float edgeMag = sqrt(dot(gx, gx) + dot(gy, gy)) * 0.85;
 
     // Crisp 4-5 band smooth-stepped cel luminance quantization + G-pen ink contours
     float sceneLuma = luma709(scene);
     vec3 celBase = scene;
-    if (uIsBright > 0.5) {
+    if (brightT > 0.5) {
       float stepped = smoothCelBands(sceneLuma, 5.0, 0.11);
       vec3 banded = scene * ((stepped + 0.002) / (sceneLuma + 0.002));
       float celWeight = 0.66 * (1.0 - smoothstep(0.94, 1.0, sceneLuma) * 0.35);
       celBase = mix(scene, clamp(banded, 0.0, 1.0), celWeight);
 
-      float inkMask = smoothstep(0.075, 0.22, edgeMag);
-      celBase = mix(celBase, vec3(0.07, 0.08, 0.16), inkMask * 0.82);
+      if (edgeMag > 0.075) {
+        float inkMask = smoothstep(0.075, 0.22, edgeMag);
+        celBase = mix(celBase, vec3(0.07, 0.08, 0.16), inkMask * 0.82);
+      }
     } else {
       float stepped = smoothCelBands(sceneLuma, 4.0, 0.12);
       vec3 banded = scene * ((stepped + 0.002) / (sceneLuma + 0.002));
       float midMask = smoothstep(0.025, 0.10, sceneLuma) * (1.0 - smoothstep(0.68, 0.92, sceneLuma));
       celBase = mix(scene, clamp(banded, 0.0, 1.0), 0.58 * midMask);
 
-      float neighPeak = max(
-        max(max(luma709(tl), luma709(tc)), max(luma709(tr), luma709(ml))),
-        max(max(luma709(mr), luma709(bl)), max(luma709(bc), max(luma709(br), sceneLuma)))
-      );
-      float inkMask = smoothstep(0.075, 0.22, edgeMag) * smoothstep(0.04, 0.18, neighPeak);
-      celBase = mix(celBase, vec3(0.025, 0.03, 0.075), inkMask * 0.78);
+      if (edgeMag > 0.075) {
+        float neighPeak = max(
+          max(luma709(tc), luma709(bc)),
+          max(max(luma709(ml), luma709(mr)), sceneLuma)
+        );
+        float inkMask = smoothstep(0.075, 0.22, edgeMag) * smoothstep(0.04, 0.18, neighPeak);
+        celBase = mix(celBase, vec3(0.025, 0.03, 0.075), inkMask * 0.78);
+      }
     }
 
     vec3 col = celBase;
 
-    // 90s OVA / Makoto Shinkai optical bloom, celluloid halation, 4-point starburst & anamorphic streaks
-    if (uIsBright > 0.5) {
-      // Subtle dreamy Makoto Shinkai sunlit highlight bloom in Bright Mode
-      vec2 dWide = invRes * 3.5;
-      vec3 wideAvg = (
-        safeRgb(texture(uSceneTex, vUv + vec2(-dWide.x,  dWide.y)).rgb) +
-        safeRgb(texture(uSceneTex, vUv + vec2( dWide.x,  dWide.y)).rgb) +
-        safeRgb(texture(uSceneTex, vUv + vec2(-dWide.x, -dWide.y)).rgb) +
-        safeRgb(texture(uSceneTex, vUv + vec2( dWide.x, -dWide.y)).rgb) +
-        tl + tc + tr + ml + mr + bl + bc + br
-      ) * (1.0 / 12.0);
-      vec3 sunlitBloom = max(wideAvg - vec3(0.74), vec3(0.0)) * vec3(1.08, 0.97, 0.88);
-      col = softHighlightRolloff(col + sunlitBloom * 0.42);
-    } else if (uGlowEnabled > 0.5) {
+    // 90s OVA / Makoto Shinkai optical bloom, celluloid halation, precomputed quarter-res starburst & streaks
+    vec3 bloomAccum = vec3(0.0);
+    if (uGlowEnabled > 0.5) {
       vec3 bHalf = safeRgb(texture(uBloomHalf, vUv).rgb);
       vec3 bQuarter = safeRgb(texture(uBloomQuarter, vUv).rgb);
       vec3 bEighth = safeRgb(texture(uBloomEighth, vUv).rgb);
+      vec3 animeFlare = safeRgb(texture(uAnimeFlare, vUv).rgb);
 
-      vec2 hStep = vec2(invRes.x * 2.0, 0.0);
-      vec2 vStep = vec2(0.0, invRes.y * 2.0);
-      vec3 hTapNear = safeRgb(texture(uBloomHalf, vUv + hStep * 3.0).rgb) +
-                      safeRgb(texture(uBloomHalf, vUv - hStep * 3.0).rgb);
-      vec3 hTapMid  = safeRgb(texture(uBloomHalf, vUv + hStep * 6.5).rgb) +
-                      safeRgb(texture(uBloomHalf, vUv - hStep * 6.5).rgb);
-      vec3 hTapFar  = safeRgb(texture(uBloomHalf, vUv + hStep * 12.0).rgb) +
-                      safeRgb(texture(uBloomHalf, vUv - hStep * 12.0).rgb);
-      vec3 anamorphic = hTapNear * 0.28 + hTapMid * 0.18 + hTapFar * 0.10;
-      vec3 flarePeak = max(anamorphic - vec3(0.20), vec3(0.0));
-      vec3 flareTinted = mix(flarePeak, flarePeak * vec3(0.92, 0.97, 1.18), 0.36);
-
-      // 4-point anime starburst on peak neon highlights
-      vec3 vTapNear = safeRgb(texture(uBloomHalf, vUv + vStep * 2.8).rgb) +
-                      safeRgb(texture(uBloomHalf, vUv - vStep * 2.8).rgb);
-      vec3 vTapMid  = safeRgb(texture(uBloomHalf, vUv + vStep * 6.0).rgb) +
-                      safeRgb(texture(uBloomHalf, vUv - vStep * 6.0).rgb);
-      vec3 vRay = max(vTapNear * 0.34 + vTapMid * 0.18 - vec3(0.32), vec3(0.0));
-      vec3 hRay = max(hTapNear * 0.34 - vec3(0.34), vec3(0.0));
-      vec3 starburst = (vRay * 0.56 + hRay * 0.36) * vec3(1.10, 0.98, 1.14);
-
-      // Stronger dreamy pastel-rose / gold celluloid halation
+      // Stronger dreamy pastel-rose / gold celluloid halation + precomputed quarter-res streaks/starburst
       vec3 halationQuarter = bQuarter * vec3(1.14, 0.93, 1.08);
       vec3 halationEighth = bEighth * vec3(1.22, 0.90, 0.84);
+      bloomAccum += bHalf * 0.72 + halationQuarter * 0.66 + halationEighth * 0.56 + animeFlare;
+    }
 
-      vec3 bloom = bHalf * 0.72 + halationQuarter * 0.66 + halationEighth * 0.56 + flareTinted * 0.62 + starburst;
-      vec3 combined = col + bloom;
+    if (brightT > 0.01) {
+      // Reuse the 5-tap scene neighborhood for subtle Makoto Shinkai sunlit highlight bloom (0 extra full-res taps)
+      vec3 wideAvg = (scene + tc + bc + ml + mr) * 0.20;
+      vec3 sunlitBloom = max(wideAvg - vec3(0.74), vec3(0.0)) * vec3(1.08, 0.97, 0.88);
+      bloomAccum += sunlitBloom * (0.42 * brightT);
+    }
+
+    if (uGlowEnabled > 0.5) {
+      vec3 combined = col + bloomAccum;
       float peak = max(combined.r, max(combined.g, combined.b));
       float hotCore = smoothstep(1.08, 2.55, peak);
-      vec3 incandescent = mix(combined, vec3(peak), hotCore * 0.28);
+      vec3 incandescent = mix(combined, vec3(peak), hotCore * 0.28 * (1.0 - brightT * 0.65));
       col = softHighlightRolloff(incandescent);
+    } else if (brightT > 0.01) {
+      col = softHighlightRolloff(col + bloomAccum);
     } else {
       col = clamp(col, 0.0, 1.0);
     }
 
     // Cool-shadow / warm-highlight anime split grading
     float gradeLuma = luma709(col);
-    if (uIsBright > 0.5) {
+    if (brightT > 0.5) {
       float shadowW = 1.0 - smoothstep(0.20, 0.64, gradeLuma);
       float highW = smoothstep(0.56, 0.94, gradeLuma);
       vec3 coolTint = col * vec3(0.86, 0.91, 1.07);
@@ -1273,7 +1292,7 @@ void main() {
     }
 
     // Delicate drifting anime bokeh / dust motes in the central canyon air
-    col = clamp(col + evalAnimeMotes(vUv, aspect, animT, uIsBright), 0.0, 1.0);
+    col = clamp(col + evalAnimeMotes(vUv, aspect, animT, brightT), 0.0, 1.0);
 
     // Rich anime vibrance lift (+24% chroma boost on saturated colors without clipping)
     float vibLuma = luma709(col);
@@ -1283,9 +1302,9 @@ void main() {
     float vibMask = smoothstep(0.03, 0.20, vibSat) * (1.0 - smoothstep(0.88, 1.0, vibMax) * 0.40);
     col = clamp(mix(vec3(vibLuma), col, 1.0 + 0.24 * vibMask), 0.0, 1.0);
 
-    // Subtle 35 mm anime cel film grain (+/-1.6% luma noise, static when reducedMotion, ~12 fps stepped otherwise)
+    // Subtle 35 mm anime cel film grain (resolution-normalized to 1080p grain size, static when reducedMotion, ~12 fps stepped)
     float grainFrame = uReducedMotion > 0.5 ? 0.0 : mod(floor(uTime * 12.0), 256.0);
-    float grain = hash12(floor(gl_FragCoord.xy) + vec2(grainFrame * 17.13, grainFrame * 31.71)) * 2.0 - 1.0;
+    float grain = hash12(floor(gl_FragCoord.xy / pxScale) + vec2(grainFrame * 17.13, grainFrame * 31.71)) * 2.0 - 1.0;
     col = clamp(col + vec3(grain * 0.016), 0.0, 1.0);
 
     fragColor = vec4(col, 1.0);
@@ -1449,7 +1468,7 @@ void main() {
   col = mix(bezelCol, clamp(col, 0.0, 1.0), screenMask);
   fragColor = vec4(col, 1.0);
 }
-`,W=`#version 300 es
+`,j=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -1467,7 +1486,7 @@ uniform float uSide;
 out vec2 vUv;
 out float vMatType;
 out float vRelZ;
-${x}
+${S}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1475,7 +1494,7 @@ void main() {
   vMatType = aMatType;
   vRelZ = relZ;
 }
-`,O=`#version 300 es
+`,X=`#version 300 es
 precision highp float;
 
 uniform sampler2D uColorTex;
@@ -1495,7 +1514,7 @@ in float vRelZ;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
-${v}${k}
+${v}${P}
 void main() {
   vec3 surfaceCol;
   vec3 faceEmissive = vec3(0.0);
@@ -1775,7 +1794,7 @@ void main() {
   outColor = vec4(finalCol, uNearFade);
   outEmissive = vec4(faceEmissive, uNearFade);
 }
-`,_=`#version 300 es
+`,q=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -1788,13 +1807,13 @@ uniform float uIsSide;
 uniform float uSide;
 
 out float vRelZ;
-${x}
+${S}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
   vRelZ = relZ;
 }
-`,j=`#version 300 es
+`,Y=`#version 300 es
 precision highp float;
 
 uniform vec4 uLineColor;
@@ -1815,7 +1834,7 @@ void main() {
   outColor = vec4(uLineColor.rgb, alpha);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,X=`#version 300 es
+`,$=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -1834,7 +1853,7 @@ out vec3 vNormal;
 out vec3 vColor;
 out vec2 vAnimMeta;
 out float vRelZ;
-${x}
+${S}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -1843,7 +1862,7 @@ void main() {
   vAnimMeta = aAnimMeta;
   vRelZ = relZ;
 }
-`,q=`#version 300 es
+`,K=`#version 300 es
 precision highp float;
 
 uniform vec3 uSkyColor;
@@ -1861,7 +1880,7 @@ in float vRelZ;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
-${B}
+${A}
 void main() {
   vec3 N = safeNormalize(vNormal, vec3(0.0, 0.0, 1.0));
   vec3 V = vec3(0.0, 0.0, 1.0);
@@ -2119,13 +2138,15 @@ void main() {
   }
 
   // Element-level staggered ignition/shutdown during Dark <-> Bright transitions
-  float elemSwitch = evalElementSwitchPower(
-    elemId,
-    uThemeSwitch.z,
-    uThemeSwitch.w,
-    uThemeSwitch.x,
-    uThemeSwitch.y
-  );
+  float elemSwitch = uThemeSwitch.x >= 0.0
+    ? evalElementSwitchPower(
+        elemId,
+        uThemeSwitch.z,
+        uThemeSwitch.w,
+        uThemeSwitch.x,
+        uThemeSwitch.y
+      )
+    : 1.0;
   float totalSig = faultSig * elemSwitch;
 
   float faultLit = clamp(totalSig, 0.0, 1.0);
@@ -2170,7 +2191,7 @@ void main() {
   outColor = vec4(finalCol, fade);
   outEmissive = vec4(emCol, fade);
 }
-`,Y=`#version 300 es
+`,Q=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -2188,7 +2209,7 @@ uniform float uSide;
 out vec2 vUv;
 out float vLayer;
 out float vRelZ;
-${x}
+${S}
 void main() {
   float relZ;
   gl_Position = projectLocal3DSignVertex(aPos, relZ);
@@ -2196,7 +2217,7 @@ void main() {
   vLayer = aLayer;
   vRelZ = relZ;
 }
-`,$=`#version 300 es
+`,J=`#version 300 es
 precision highp float;
 
 uniform sampler2D uReliefTex;
@@ -2216,7 +2237,7 @@ in float vRelZ;
 
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outEmissive;
-${B}
+${A}
 void main() {
   vec2 gUvR;
   vec2 gUvG;
@@ -2308,15 +2329,18 @@ void main() {
   }
 
   // Element-level staggered ignition/shutdown per kanji / typography block on raised neon letters
-  vec2 charCell = floor(vUv * vec2(3.0, 6.0));
-  float charElemId = charCell.x + charCell.y * 4.0 + 60.0;
-  float elemSwitch = evalElementSwitchPower(
-    charElemId,
-    uThemeSwitch.z,
-    uThemeSwitch.w,
-    uThemeSwitch.x,
-    uThemeSwitch.y
-  );
+  float elemSwitch = 1.0;
+  if (uThemeSwitch.x >= 0.0) {
+    vec2 charCell = floor(vUv * vec2(3.0, 6.0));
+    float charElemId = charCell.x + charCell.y * 4.0 + 60.0;
+    elemSwitch = evalElementSwitchPower(
+      charElemId,
+      uThemeSwitch.z,
+      uThemeSwitch.w,
+      uThemeSwitch.x,
+      uThemeSwitch.y
+    );
+  }
   float totalSig = faultSig * elemSwitch;
 
   float faultLit = clamp(totalSig, 0.0, 1.0);
@@ -2350,7 +2374,7 @@ void main() {
   outColor = vec4(finalCol, outAlpha);
   outEmissive = vec4(emRgb, outAlpha);
 }
-`;function te(e,o){if(e===null)throw new Error(`Failed to allocate WebGL2 ${o}`);return e}function le(e){return e}const Q=`#version 300 es
+`;function re(e,o){if(e===null)throw new Error(`Failed to allocate WebGL2 ${o}`);return e}function ne(e){return e}const ee=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aUnitPos;
@@ -2372,7 +2396,7 @@ out float vAlpha;
 out vec3 vLocalSize;
 out vec3 vLocalCoord;
 out float vBuildingSeed;
-${p}
+${h}
 void main() {
   vec3 rawPos = aInstBoxMin + aUnitPos * aInstBoxSize;
   float relZ = rawPos.z - uPoseZ;
@@ -2407,7 +2431,7 @@ void main() {
     -localNormal.x * sp.w + localNormal.z * sp.z
   );
 }
-`,K=`#version 300 es
+`,ae=`#version 300 es
 precision highp float;
 
 uniform vec3 uFaceColors[3];
@@ -2415,8 +2439,8 @@ uniform vec3 uSkyColor;
 uniform vec2 uFogRange;
 uniform vec3 uCamPos;
 uniform int uLightCount;
-uniform vec4 uLightPos[${d}];
-uniform vec4 uLightColor[${d}];
+uniform vec4 uLightPos[${p}];
+uniform vec4 uLightColor[${p}];
 uniform float uAnimeMode;
 
 in float vFaceType;
@@ -2442,23 +2466,35 @@ void main() {
   vec3 base = idx == 0 ? uFaceColors[0] : (idx == 1 ? uFaceColors[1] : uFaceColors[2]);
   float fogVis = safePow(1.0 - smoothstep(uFogRange.x, uFogRange.y, vRelZ), 1.35);
 
+  // Skip all 16-light reflections & procedural Anime window detail on fully fogged distant walls
+  if (fogVis <= 0.002) {
+    outColor = vec4(uSkyColor, vAlpha);
+    outEmissive = vec4(0.0, 0.0, 0.0, vAlpha);
+    return;
+  }
+
   vec3 refl = vec3(0.0);
   if (uLightCount > 0) {
     vec3 N = safeNormalize(vNormal, vec3(0.0, 0.0, -1.0));
     vec3 V = safeNormalize(uCamPos - vWorldPos, vec3(0.0, 0.0, -1.0));
-    for (int i = 0; i < ${d}; i++) {
+    for (int i = 0; i < ${p}; i++) {
       if (i >= uLightCount) break;
       vec4 lp = uLightPos[i];
-      vec4 lc = uLightColor[i];
-      vec3 toLight = lp.xyz - vWorldPos;
-      float dist = length(toLight);
       float rad = max(lp.w, 0.5);
-      vec3 L = safeNormalize(toLight, vec3(0.0, 0.0, -1.0));
-      float wrap = clamp((dot(N, L) + 0.35) / 1.35, 0.0, 1.0);
+      float maxR = rad * 1.45;
+      vec3 toLight = lp.xyz - vWorldPos;
+      float distSq = dot(toLight, toLight);
+      if (distSq >= maxR * maxR) continue;
+      float dist = sqrt(max(distSq, 1e-8));
+      vec3 L = toLight / dist;
+      float nDotL = dot(N, L);
+      if (nDotL <= -0.35) continue;
+      vec4 lc = uLightColor[i];
+      float wrap = clamp((nDotL + 0.35) / 1.35, 0.0, 1.0);
       vec3 H = safeNormalize(L + V, N);
       float spec = safePow(clamp(dot(N, H), 0.0, 1.0), 18.0) * 0.35;
-      float atten = 1.0 / (1.0 + (dist * dist) / (rad * rad * 0.22));
-      float cutoff = 1.0 - smoothstep(rad * 0.65, rad * 1.45, dist);
+      float atten = 1.0 / (1.0 + distSq / (rad * rad * 0.22));
+      float cutoff = 1.0 - smoothstep(rad * 0.65, maxR, dist);
       refl += lc.rgb * (lc.a * atten * cutoff * (wrap * 0.14 + spec * 0.12));
     }
     refl = refl / (vec3(1.0) + refl * 1.2);
@@ -2616,7 +2652,7 @@ void main() {
   outColor = vec4(col, vAlpha);
   outEmissive = vec4(animeEmissive, vAlpha);
 }
-`,J=`#version 300 es
+`,oe=`#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
@@ -2628,7 +2664,7 @@ uniform vec4 uStageParams;
 
 out float vRelZ;
 out vec3 vWorldPos;
-${p}
+${h}
 void main() {
   float relZ = aPos.z - uPoseZ;
   vec4 sp = evalRoadSpine(relZ, aSide);
@@ -2642,14 +2678,14 @@ void main() {
   vRelZ = relZ;
   vWorldPos = worldPos;
 }
-`,ee=`#version 300 es
+`,te=`#version 300 es
 precision highp float;
 
 uniform vec4 uLineColor;
 uniform vec2 uFogRange;
 uniform int uLightCount;
-uniform vec4 uLightPos[${d}];
-uniform vec4 uLightColor[${d}];
+uniform vec4 uLightPos[${p}];
+uniform vec4 uLightColor[${p}];
 
 in float vRelZ;
 in vec3 vWorldPos;
@@ -2667,7 +2703,7 @@ void main() {
   vec3 lineRgb = uLineColor.rgb;
   if (uLightCount > 0) {
     vec3 rimTint = vec3(0.0);
-    for (int i = 0; i < ${d}; i++) {
+    for (int i = 0; i < ${p}; i++) {
       if (i >= uLightCount) break;
       vec4 lp = uLightPos[i];
       vec4 lc = uLightColor[i];
@@ -2684,13 +2720,26 @@ void main() {
   outColor = vec4(lineRgb, alpha);
   outEmissive = vec4(0.0, 0.0, 0.0, 0.0);
 }
-`,ae=`#version 300 es
+`,le=`#version 300 es
+precision highp float;
+
+layout(location = 0) in vec2 aPos;
+
+out vec2 vUv;
+
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  // Place sky strictly on the far plane (depth = 1.0) so hardware Early-Z skips 70-90% of occluded pixels
+  gl_Position = vec4(aPos, 1.0, 1.0);
+}
+`,ie=`#version 300 es
 precision highp float;
 
 uniform float uIsBright;
 uniform float uTime;
 uniform float uReducedMotion;
 uniform vec2 uCamAngles;
+uniform sampler2D uNoiseTex;
 
 in vec2 vUv;
 
@@ -2704,14 +2753,8 @@ float skyHash12(vec2 p) {
 }
 
 float skyValueNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  float a = skyHash12(i);
-  float b = skyHash12(i + vec2(1.0, 0.0));
-  float c = skyHash12(i + vec2(0.0, 1.0));
-  float d = skyHash12(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  // Single hardware-bilinear fetch from 256x256 tileable noise LUT (replaces 4x software hashes + smoothstep + mix)
+  return texture(uNoiseTex, (p + 0.5) * (1.0 / 256.0)).r;
 }
 
 float skyFbm(vec2 p) {
@@ -2759,32 +2802,37 @@ vec3 evalBrightAnimeSky(float ySky, float parallaxX, float animT) {
   float sunDist = length((vUv - sunPos) * vec2(1.15, 1.65));
   skyCol += vec3(1.0, 0.94, 0.80) * exp(-sunDist * 3.4) * 0.22;
 
-  // Layered cel-shaded cumulus clouds (3 crisp smooth-stepped anime cel bands)
-  vec2 cloudP = vec2((vUv.x - 0.5) * 2.55 + parallaxX + animT * 0.014, (ySky - 0.22) * 2.15);
-  float cDens = animeCumulusDensity(cloudP, ySky);
-  float cLit = animeCumulusDensity(cloudP + vec2(-0.11, 0.14), ySky + 0.045);
+  // High airy cirrus wisps (skip completely below ySky = 0.58)
+  if (ySky > 0.58) {
+    vec2 cirrusP = vec2((vUv.x - 0.5) * 3.2 + parallaxX * 0.6 + animT * 0.008, ySky * 5.8);
+    float cirrus = smoothstep(0.58, 0.72, skyFbm(cirrusP)) * smoothstep(0.58, 0.88, ySky) * 0.34;
+    skyCol = mix(skyCol, vec3(0.95, 0.98, 1.0), cirrus);
+  }
 
-  float cloudAlpha = smoothstep(0.42, 0.48, cDens) * smoothstep(0.16, 0.34, ySky);
-  float lightDiff = (cDens - cLit) * 2.6 + (ySky - 0.42) * 0.85;
+  // Layered cel-shaded cumulus clouds (skip lighting evaluation on clear blue-sky pixels)
+  if (ySky > 0.16) {
+    vec2 cloudP = vec2((vUv.x - 0.5) * 2.55 + parallaxX + animT * 0.014, (ySky - 0.22) * 2.15);
+    float cDens = animeCumulusDensity(cloudP, ySky);
+    float cloudAlpha = smoothstep(0.42, 0.48, cDens) * smoothstep(0.16, 0.34, ySky);
+    if (cloudAlpha > 0.001) {
+      float cLit = animeCumulusDensity(cloudP + vec2(-0.11, 0.14), ySky + 0.045);
+      float lightDiff = (cDens - cLit) * 2.6 + (ySky - 0.42) * 0.85;
 
-  float bandMid = smoothstep(-0.10, 0.02, lightDiff);
-  float bandCrest = smoothstep(0.16, 0.28, lightDiff);
-  vec3 cloudShadow = vec3(0.55, 0.68, 0.88);
-  vec3 cloudMid = vec3(0.99, 0.95, 0.89);
-  vec3 cloudCrest = vec3(1.0, 0.995, 0.98);
-  vec3 cloudCol = mix(cloudShadow, cloudMid, bandMid);
-  cloudCol = mix(cloudCol, cloudCrest, bandCrest);
+      float bandMid = smoothstep(-0.10, 0.02, lightDiff);
+      float bandCrest = smoothstep(0.16, 0.28, lightDiff);
+      vec3 cloudShadow = vec3(0.55, 0.68, 0.88);
+      vec3 cloudMid = vec3(0.99, 0.95, 0.89);
+      vec3 cloudCrest = vec3(1.0, 0.995, 0.98);
+      vec3 cloudCol = mix(cloudShadow, cloudMid, bandMid);
+      cloudCol = mix(cloudCol, cloudCrest, bandCrest);
 
-  float rimMask = smoothstep(0.46, 0.54, cDens) * (1.0 - smoothstep(0.56, 0.72, cDens)) * bandCrest;
-  cloudCol = mix(cloudCol, vec3(1.0, 0.96, 0.88), rimMask * 0.55);
+      float rimMask = smoothstep(0.46, 0.54, cDens) * (1.0 - smoothstep(0.56, 0.72, cDens)) * bandCrest;
+      cloudCol = mix(cloudCol, vec3(1.0, 0.96, 0.88), rimMask * 0.55);
 
-  // High airy cirrus wisps
-  vec2 cirrusP = vec2((vUv.x - 0.5) * 3.2 + parallaxX * 0.6 + animT * 0.008, ySky * 5.8);
-  float cirrus = smoothstep(0.58, 0.72, skyFbm(cirrusP)) * smoothstep(0.58, 0.88, ySky) * 0.34;
-  skyCol = mix(skyCol, vec3(0.95, 0.98, 1.0), cirrus);
-
-  float horizonFade = smoothstep(0.14, 0.36, ySky);
-  skyCol = mix(skyCol, cloudCol, cloudAlpha * (0.28 + 0.72 * horizonFade));
+      float horizonFade = smoothstep(0.14, 0.36, ySky);
+      skyCol = mix(skyCol, cloudCol, cloudAlpha * (0.28 + 0.72 * horizonFade));
+    }
+  }
 
   float bottomMist = 1.0 - smoothstep(0.0, 0.26, ySky);
   skyCol = mix(skyCol, vec3(0.93, 0.92, 0.93), bottomMist * 0.45);
@@ -2804,14 +2852,19 @@ vec3 evalNightAnimeSky(float ySky, float parallaxX, float animT) {
   float amberGlow = exp(-ySky * 6.2) * (0.65 + 0.35 * exp(-abs(vUv.x - 0.5) * 4.5));
   skyCol += vec3(0.19, 0.085, 0.055) * amberGlow;
 
-  // Soft backlit twilight-night cloud wisps
-  vec2 nCloudP = vec2((vUv.x - 0.5) * 2.8 + parallaxX * 0.7 + animT * 0.010, ySky * 3.8);
-  float nCloud = skyFbm(nCloudP);
-  float nCloudBelow = skyFbm(nCloudP + vec2(0.0, -0.14));
-  float nMask = smoothstep(0.49, 0.62, nCloud) * smoothstep(0.22, 0.44, ySky) * (1.0 - smoothstep(0.76, 0.96, ySky));
-  float underRim = smoothstep(0.02, 0.16, nCloud - nCloudBelow);
-  vec3 nCloudCol = mix(vec3(0.055, 0.065, 0.18), vec3(0.32, 0.17, 0.40), underRim * (1.0 - ySky * 0.65));
-  skyCol = mix(skyCol, nCloudCol, nMask * 0.58);
+  // Soft backlit twilight-night cloud wisps (skip outside vertical band)
+  float nMask = 0.0;
+  if (ySky > 0.22 && ySky < 0.96) {
+    vec2 nCloudP = vec2((vUv.x - 0.5) * 2.8 + parallaxX * 0.7 + animT * 0.010, ySky * 3.8);
+    float nCloud = skyFbm(nCloudP);
+    nMask = smoothstep(0.49, 0.62, nCloud) * smoothstep(0.22, 0.44, ySky) * (1.0 - smoothstep(0.76, 0.96, ySky));
+    if (nMask > 0.002) {
+      float nCloudBelow = skyFbm(nCloudP + vec2(0.0, -0.14));
+      float underRim = smoothstep(0.02, 0.16, nCloud - nCloudBelow);
+      vec3 nCloudCol = mix(vec3(0.055, 0.065, 0.18), vec3(0.32, 0.17, 0.40), underRim * (1.0 - ySky * 0.65));
+      skyCol = mix(skyCol, nCloudCol, nMask * 0.58);
+    }
+  }
 
   // Subtle crisp pinpoint anime stars & 3 tiny 4-point diamond glints in upper sky
   float starZone = smoothstep(0.44, 0.76, ySky) * (1.0 - nMask * 0.75);
@@ -2868,4 +2921,4 @@ void main() {
   outColor = vec4(clamp(skyCol, 0.0, 1.0), 1.0);
   outEmissive = vec4(0.0, 0.0, 0.0, 1.0);
 }
-`;function T(e,o,n){const t=e.createShader(o);if(!t)throw new Error("Failed to allocate WebGL2 shader");if(e.shaderSource(t,n),e.compileShader(t),!e.getShaderParameter(t,e.COMPILE_STATUS)){const m=e.getShaderInfoLog(t)??"Unknown shader compile error";throw e.deleteShader(t),new Error(`WebGL2 shader compilation failed: ${m}`)}return t}function u(e,o,n){const t=T(e,e.VERTEX_SHADER,o),m=T(e,e.FRAGMENT_SHADER,n),l=e.createProgram();if(!l)throw e.deleteShader(t),e.deleteShader(m),new Error("Failed to allocate WebGL2 program");if(e.attachShader(l,t),e.attachShader(l,m),e.linkProgram(l),e.deleteShader(t),e.deleteShader(m),!e.getProgramParameter(l,e.LINK_STATUS)){const S=e.getProgramInfoLog(l)??"Unknown program link error";throw e.deleteProgram(l),new Error(`WebGL2 program link failed: ${S}`)}return l}function a(e,o,n){const t=e.getUniformLocation(o,n);if(!t)throw new Error(`Missing required WebGL2 uniform "${n}"`);return t}function ie(e){const o=u(e,b,ae),n={program:o,uIsBright:a(e,o,"uIsBright"),uTime:a(e,o,"uTime"),uReducedMotion:a(e,o,"uReducedMotion"),uCamAngles:a(e,o,"uCamAngles")},t=u(e,Q,K),m={program:t,uViewProj:a(e,t,"uViewProj"),uPoseZ:a(e,t,"uPoseZ"),uStageParams:a(e,t,"uStageParams"),uRoadSpine:a(e,t,"uRoadSpine[0]"),uActiveFork:a(e,t,"uActiveFork"),uActiveForkFrame:a(e,t,"uActiveForkFrame"),uFaceColors:a(e,t,"uFaceColors[0]"),uSkyColor:a(e,t,"uSkyColor"),uFogRange:a(e,t,"uFogRange"),uCamPos:a(e,t,"uCamPos"),uLightCount:a(e,t,"uLightCount"),uLightPos:a(e,t,"uLightPos[0]"),uLightColor:a(e,t,"uLightColor[0]"),uAnimeMode:a(e,t,"uAnimeMode")},l=u(e,J,ee),S={program:l,uViewProj:a(e,l,"uViewProj"),uPoseZ:a(e,l,"uPoseZ"),uStageParams:a(e,l,"uStageParams"),uRoadSpine:a(e,l,"uRoadSpine[0]"),uActiveFork:a(e,l,"uActiveFork"),uActiveForkFrame:a(e,l,"uActiveForkFrame"),uLineColor:a(e,l,"uLineColor"),uFogRange:a(e,l,"uFogRange"),uLightCount:a(e,l,"uLightCount"),uLightPos:a(e,l,"uLightPos[0]"),uLightColor:a(e,l,"uLightColor[0]")},i=u(e,W,O),w={program:i,uViewProj:a(e,i,"uViewProj"),uPoseZ:a(e,i,"uPoseZ"),uStageParams:a(e,i,"uStageParams"),uRoadSpine:a(e,i,"uRoadSpine[0]"),uActiveFork:a(e,i,"uActiveFork"),uActiveForkFrame:a(e,i,"uActiveForkFrame"),uAnchorWorld:a(e,i,"uAnchorWorld"),uIsSide:a(e,i,"uIsSide"),uSide:a(e,i,"uSide"),uSkyColor:a(e,i,"uSkyColor"),uSolidFillColor:a(e,i,"uSolidFillColor"),uFogRange:a(e,i,"uFogRange"),uNearFade:a(e,i,"uNearFade"),uFaceAnim:a(e,i,"uFaceAnim"),uFault:a(e,i,"uFault"),uThemeSwitch:a(e,i,"uThemeSwitch"),uGlitch:a(e,i,"uGlitch"),uColorTex:a(e,i,"uColorTex"),uEmissiveTex:a(e,i,"uEmissiveTex")};e.useProgram(i),e.uniform1i(w.uColorTex,0),e.uniform1i(w.uEmissiveTex,1);const c=u(e,_,j),F={program:c,uViewProj:a(e,c,"uViewProj"),uPoseZ:a(e,c,"uPoseZ"),uStageParams:a(e,c,"uStageParams"),uRoadSpine:a(e,c,"uRoadSpine[0]"),uActiveFork:a(e,c,"uActiveFork"),uActiveForkFrame:a(e,c,"uActiveForkFrame"),uAnchorWorld:a(e,c,"uAnchorWorld"),uIsSide:a(e,c,"uIsSide"),uSide:a(e,c,"uSide"),uLineColor:a(e,c,"uLineColor"),uFogRange:a(e,c,"uFogRange"),uNearFade:a(e,c,"uNearFade")},r=u(e,X,q),A={program:r,uViewProj:a(e,r,"uViewProj"),uPoseZ:a(e,r,"uPoseZ"),uStageParams:a(e,r,"uStageParams"),uRoadSpine:a(e,r,"uRoadSpine[0]"),uActiveFork:a(e,r,"uActiveFork"),uActiveForkFrame:a(e,r,"uActiveForkFrame"),uAnchorWorld:a(e,r,"uAnchorWorld"),uIsSide:a(e,r,"uIsSide"),uSide:a(e,r,"uSide"),uSkyColor:a(e,r,"uSkyColor"),uFogRange:a(e,r,"uFogRange"),uParams:a(e,r,"uParams"),uAnimA:a(e,r,"uAnimA"),uAnimB:a(e,r,"uAnimB"),uThemeSwitch:a(e,r,"uThemeSwitch"),uGlitch:a(e,r,"uGlitch")},s=u(e,Y,$),C={program:s,uViewProj:a(e,s,"uViewProj"),uPoseZ:a(e,s,"uPoseZ"),uStageParams:a(e,s,"uStageParams"),uRoadSpine:a(e,s,"uRoadSpine[0]"),uActiveFork:a(e,s,"uActiveFork"),uActiveForkFrame:a(e,s,"uActiveForkFrame"),uAnchorWorld:a(e,s,"uAnchorWorld"),uIsSide:a(e,s,"uIsSide"),uSide:a(e,s,"uSide"),uSkyColor:a(e,s,"uSkyColor"),uFogRange:a(e,s,"uFogRange"),uParams:a(e,s,"uParams"),uAnimA:a(e,s,"uAnimA"),uAnimB:a(e,s,"uAnimB"),uIsBright:a(e,s,"uIsBright"),uThemeSwitch:a(e,s,"uThemeSwitch"),uGlitch:a(e,s,"uGlitch"),uReliefTex:a(e,s,"uReliefTex"),uEmissiveTex:a(e,s,"uEmissiveTex")};e.useProgram(s),e.uniform1i(C.uReliefTex,0),e.uniform1i(C.uEmissiveTex,1);const g=u(e,b,I),P={program:g,uTex:a(e,g,"uTex"),uSrcTexelSize:a(e,g,"uSrcTexelSize")};e.useProgram(g),e.uniform1i(P.uTex,0);const y=u(e,b,Z),R={program:y,uTex:a(e,y,"uTex"),uStep:a(e,y,"uStep")};e.useProgram(y),e.uniform1i(R.uTex,0);const f=u(e,b,H),h={program:f,uSceneTex:a(e,f,"uSceneTex"),uBloomHalf:a(e,f,"uBloomHalf"),uBloomQuarter:a(e,f,"uBloomQuarter"),uBloomEighth:a(e,f,"uBloomEighth"),uGlowEnabled:a(e,f,"uGlowEnabled"),uDisplayStyle:a(e,f,"uDisplayStyle"),uIsBright:a(e,f,"uIsBright"),uTime:a(e,f,"uTime"),uResolution:a(e,f,"uResolution"),uReducedMotion:a(e,f,"uReducedMotion")};return e.useProgram(f),e.uniform1i(h.uSceneTex,0),e.uniform1i(h.uBloomHalf,1),e.uniform1i(h.uBloomQuarter,2),e.uniform1i(h.uBloomEighth,3),e.useProgram(null),{animeSky:n,building:m,line:S,signMesh:w,signOutline:F,tube:A,relief:C,holo3d:null,nekoCat:null,nekoPaper:null,downsample:P,blur:R,composite:h}}function se(e){const o=u(e,G,E),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uHoloTime:a(e,o,"uHoloTime"),uHoloTex:a(e,o,"uHoloTex"),uPrimaryCol:a(e,o,"uPrimaryCol"),uSecondaryCol:a(e,o,"uSecondaryCol"),uFogRange:a(e,o,"uFogRange"),uFade:a(e,o,"uFade")};return e.useProgram(o),e.uniform1i(n.uHoloTex,0),e.useProgram(null),n}function re(e){const o=u(e,z,D);return{program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uCatParams:a(e,o,"uCatParams"),uCatTime:a(e,o,"uCatTime"),uFlee:a(e,o,"uFlee"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uCamPos:a(e,o,"uCamPos"),uStyle:a(e,o,"uStyle")}}function ne(e){const o=u(e,N,V),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uStageParams:a(e,o,"uStageParams"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uPaperParams:a(e,o,"uPaperParams"),uPivot:a(e,o,"uPivot"),uPaperTime:a(e,o,"uPaperTime"),uFlee:a(e,o,"uFlee"),uSpriteTex:a(e,o,"uSpriteTex"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uStyle:a(e,o,"uStyle")};return e.useProgram(o),e.uniform1i(n.uSpriteTex,0),e.useProgram(null),n}function ce(e,o){e.deleteProgram(o.animeSky.program),e.deleteProgram(o.building.program),e.deleteProgram(o.line.program),e.deleteProgram(o.signMesh.program),e.deleteProgram(o.signOutline.program),e.deleteProgram(o.tube.program),e.deleteProgram(o.relief.program),o.holo3d&&e.deleteProgram(o.holo3d.program),o.nekoCat&&e.deleteProgram(o.nekoCat.program),o.nekoPaper&&e.deleteProgram(o.nekoPaper.program),e.deleteProgram(o.downsample.program),e.deleteProgram(o.blur.program),e.deleteProgram(o.composite.program)}export{le as a,se as b,re as c,ce as d,ne as e,ie as i,te as r};
+`;function B(e,o,n){const t=e.createShader(o);if(!t)throw new Error("Failed to allocate WebGL2 shader");if(e.shaderSource(t,n),e.compileShader(t),!e.getShaderParameter(t,e.COMPILE_STATUS)){const m=e.getShaderInfoLog(t)??"Unknown shader compile error";throw e.deleteShader(t),new Error(`WebGL2 shader compilation failed: ${m}`)}return t}function c(e,o,n){const t=B(e,e.VERTEX_SHADER,o),m=B(e,e.FRAGMENT_SHADER,n),l=e.createProgram();if(!l)throw e.deleteShader(t),e.deleteShader(m),new Error("Failed to allocate WebGL2 program");if(e.attachShader(l,t),e.attachShader(l,m),e.linkProgram(l),e.deleteShader(t),e.deleteShader(m),!e.getProgramParameter(l,e.LINK_STATUS)){const w=e.getProgramInfoLog(l)??"Unknown program link error";throw e.deleteProgram(l),new Error(`WebGL2 program link failed: ${w}`)}return l}function a(e,o,n){const t=e.getUniformLocation(o,n);if(!t)throw new Error(`Missing required WebGL2 uniform "${n}"`);return t}function ce(e){const o=c(e,le,ie),n={program:o,uIsBright:a(e,o,"uIsBright"),uTime:a(e,o,"uTime"),uReducedMotion:a(e,o,"uReducedMotion"),uCamAngles:a(e,o,"uCamAngles"),uNoiseTex:a(e,o,"uNoiseTex")};e.useProgram(o),e.uniform1i(n.uNoiseTex,0);const t=c(e,ee,ae),m={program:t,uViewProj:a(e,t,"uViewProj"),uPoseZ:a(e,t,"uPoseZ"),uStageParams:a(e,t,"uStageParams"),uRoadSpine:a(e,t,"uRoadSpine[0]"),uActiveFork:a(e,t,"uActiveFork"),uActiveForkFrame:a(e,t,"uActiveForkFrame"),uFaceColors:a(e,t,"uFaceColors[0]"),uSkyColor:a(e,t,"uSkyColor"),uFogRange:a(e,t,"uFogRange"),uCamPos:a(e,t,"uCamPos"),uLightCount:a(e,t,"uLightCount"),uLightPos:a(e,t,"uLightPos[0]"),uLightColor:a(e,t,"uLightColor[0]"),uAnimeMode:a(e,t,"uAnimeMode")},l=c(e,oe,te),w={program:l,uViewProj:a(e,l,"uViewProj"),uPoseZ:a(e,l,"uPoseZ"),uStageParams:a(e,l,"uStageParams"),uRoadSpine:a(e,l,"uRoadSpine[0]"),uActiveFork:a(e,l,"uActiveFork"),uActiveForkFrame:a(e,l,"uActiveForkFrame"),uLineColor:a(e,l,"uLineColor"),uFogRange:a(e,l,"uFogRange"),uLightCount:a(e,l,"uLightCount"),uLightPos:a(e,l,"uLightPos[0]"),uLightColor:a(e,l,"uLightColor[0]")},i=c(e,j,X),C={program:i,uViewProj:a(e,i,"uViewProj"),uPoseZ:a(e,i,"uPoseZ"),uStageParams:a(e,i,"uStageParams"),uRoadSpine:a(e,i,"uRoadSpine[0]"),uActiveFork:a(e,i,"uActiveFork"),uActiveForkFrame:a(e,i,"uActiveForkFrame"),uAnchorWorld:a(e,i,"uAnchorWorld"),uIsSide:a(e,i,"uIsSide"),uSide:a(e,i,"uSide"),uSkyColor:a(e,i,"uSkyColor"),uSolidFillColor:a(e,i,"uSolidFillColor"),uFogRange:a(e,i,"uFogRange"),uNearFade:a(e,i,"uNearFade"),uFaceAnim:a(e,i,"uFaceAnim"),uFault:a(e,i,"uFault"),uThemeSwitch:a(e,i,"uThemeSwitch"),uGlitch:a(e,i,"uGlitch"),uColorTex:a(e,i,"uColorTex"),uEmissiveTex:a(e,i,"uEmissiveTex")};e.useProgram(i),e.uniform1i(C.uColorTex,0),e.uniform1i(C.uEmissiveTex,1);const u=c(e,q,Y),U={program:u,uViewProj:a(e,u,"uViewProj"),uPoseZ:a(e,u,"uPoseZ"),uStageParams:a(e,u,"uStageParams"),uRoadSpine:a(e,u,"uRoadSpine[0]"),uActiveFork:a(e,u,"uActiveFork"),uActiveForkFrame:a(e,u,"uActiveForkFrame"),uAnchorWorld:a(e,u,"uAnchorWorld"),uIsSide:a(e,u,"uIsSide"),uSide:a(e,u,"uSide"),uLineColor:a(e,u,"uLineColor"),uFogRange:a(e,u,"uFogRange"),uNearFade:a(e,u,"uNearFade")},r=c(e,$,K),L={program:r,uViewProj:a(e,r,"uViewProj"),uPoseZ:a(e,r,"uPoseZ"),uStageParams:a(e,r,"uStageParams"),uRoadSpine:a(e,r,"uRoadSpine[0]"),uActiveFork:a(e,r,"uActiveFork"),uActiveForkFrame:a(e,r,"uActiveForkFrame"),uAnchorWorld:a(e,r,"uAnchorWorld"),uIsSide:a(e,r,"uIsSide"),uSide:a(e,r,"uSide"),uSkyColor:a(e,r,"uSkyColor"),uFogRange:a(e,r,"uFogRange"),uParams:a(e,r,"uParams"),uAnimA:a(e,r,"uAnimA"),uAnimB:a(e,r,"uAnimB"),uThemeSwitch:a(e,r,"uThemeSwitch"),uGlitch:a(e,r,"uGlitch")},s=c(e,Q,J),k={program:s,uViewProj:a(e,s,"uViewProj"),uPoseZ:a(e,s,"uPoseZ"),uStageParams:a(e,s,"uStageParams"),uRoadSpine:a(e,s,"uRoadSpine[0]"),uActiveFork:a(e,s,"uActiveFork"),uActiveForkFrame:a(e,s,"uActiveForkFrame"),uAnchorWorld:a(e,s,"uAnchorWorld"),uIsSide:a(e,s,"uIsSide"),uSide:a(e,s,"uSide"),uSkyColor:a(e,s,"uSkyColor"),uFogRange:a(e,s,"uFogRange"),uParams:a(e,s,"uParams"),uAnimA:a(e,s,"uAnimA"),uAnimB:a(e,s,"uAnimB"),uIsBright:a(e,s,"uIsBright"),uThemeSwitch:a(e,s,"uThemeSwitch"),uGlitch:a(e,s,"uGlitch"),uReliefTex:a(e,s,"uReliefTex"),uEmissiveTex:a(e,s,"uEmissiveTex")};e.useProgram(s),e.uniform1i(k.uReliefTex,0),e.uniform1i(k.uEmissiveTex,1);const g=c(e,b,H),R={program:g,uTex:a(e,g,"uTex"),uSrcTexelSize:a(e,g,"uSrcTexelSize")};e.useProgram(g),e.uniform1i(R.uTex,0);const y=c(e,b,_),T={program:y,uTex:a(e,y,"uTex"),uStep:a(e,y,"uStep")};e.useProgram(y),e.uniform1i(T.uTex,0);const x=c(e,b,O),F={program:x,uBloomHalf:a(e,x,"uBloomHalf"),uTexelSize:a(e,x,"uTexelSize")};e.useProgram(x),e.uniform1i(F.uBloomHalf,0);const f=c(e,b,W),d={program:f,uSceneTex:a(e,f,"uSceneTex"),uBloomHalf:a(e,f,"uBloomHalf"),uBloomQuarter:a(e,f,"uBloomQuarter"),uBloomEighth:a(e,f,"uBloomEighth"),uAnimeFlare:a(e,f,"uAnimeFlare"),uGlowEnabled:a(e,f,"uGlowEnabled"),uDisplayStyle:a(e,f,"uDisplayStyle"),uIsBright:a(e,f,"uIsBright"),uTime:a(e,f,"uTime"),uResolution:a(e,f,"uResolution"),uReducedMotion:a(e,f,"uReducedMotion")};return e.useProgram(f),e.uniform1i(d.uSceneTex,0),e.uniform1i(d.uBloomHalf,1),e.uniform1i(d.uBloomQuarter,2),e.uniform1i(d.uBloomEighth,3),e.uniform1i(d.uAnimeFlare,4),e.useProgram(null),{animeSky:n,building:m,line:w,signMesh:C,signOutline:U,tube:L,relief:k,holo3d:null,nekoCat:null,nekoPaper:null,downsample:R,blur:T,animeFlare:F,composite:d}}function ue(e){const o=c(e,z,D),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uHoloTime:a(e,o,"uHoloTime"),uHoloTex:a(e,o,"uHoloTex"),uPrimaryCol:a(e,o,"uPrimaryCol"),uSecondaryCol:a(e,o,"uSecondaryCol"),uFogRange:a(e,o,"uFogRange"),uFade:a(e,o,"uFade")};return e.useProgram(o),e.uniform1i(n.uHoloTex,0),e.useProgram(null),n}function fe(e){const o=c(e,N,V);return{program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uCatParams:a(e,o,"uCatParams"),uCatTime:a(e,o,"uCatTime"),uFlee:a(e,o,"uFlee"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uCamPos:a(e,o,"uCamPos"),uStyle:a(e,o,"uStyle")}}function ve(e){const o=c(e,I,Z),n={program:o,uViewProj:a(e,o,"uViewProj"),uPoseZ:a(e,o,"uPoseZ"),uStageParams:a(e,o,"uStageParams"),uRoadSpine:a(e,o,"uRoadSpine"),uActiveFork:a(e,o,"uActiveFork"),uActiveForkFrame:a(e,o,"uActiveForkFrame"),uAnchor:a(e,o,"uAnchor"),uPaperParams:a(e,o,"uPaperParams"),uPivot:a(e,o,"uPivot"),uPaperTime:a(e,o,"uPaperTime"),uFlee:a(e,o,"uFlee"),uSpriteTex:a(e,o,"uSpriteTex"),uSkyColor:a(e,o,"uSkyColor"),uFogRange:a(e,o,"uFogRange"),uStyle:a(e,o,"uStyle")};return e.useProgram(o),e.uniform1i(n.uSpriteTex,0),e.useProgram(null),n}function me(e,o){e.deleteProgram(o.animeSky.program),e.deleteProgram(o.building.program),e.deleteProgram(o.line.program),e.deleteProgram(o.signMesh.program),e.deleteProgram(o.signOutline.program),e.deleteProgram(o.tube.program),e.deleteProgram(o.relief.program),o.holo3d&&e.deleteProgram(o.holo3d.program),o.nekoCat&&e.deleteProgram(o.nekoCat.program),o.nekoPaper&&e.deleteProgram(o.nekoPaper.program),e.deleteProgram(o.downsample.program),e.deleteProgram(o.blur.program),e.deleteProgram(o.animeFlare.program),e.deleteProgram(o.composite.program)}export{ne as a,ue as b,fe as c,me as d,ve as e,ce as i,re as r};
